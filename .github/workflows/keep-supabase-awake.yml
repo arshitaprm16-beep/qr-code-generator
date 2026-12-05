@@ -16,7 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Visit the Supabase project
-        run: curl --fail --silent --show-error -X POST -H "Content-Type: application/json" -d "{}" https://qapgesahxcabqvfwxlct.supabase.co/functions/v1/delete-old-files
+        run: |
+          curl --fail --silent --show-error -X POST -H "Content-Type: application/json" -d "{}" \
+            https://qapgesahxcabqvfwxlct.supabase.co/functions/v1/delete-old-files
 
       - name: Keep this schedule switched on
         # GitHub switches off schedules in repositories with no changes for 60 days; this resets that.
