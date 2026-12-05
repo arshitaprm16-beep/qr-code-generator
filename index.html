@@ -332,7 +332,7 @@
       </div>
       <input type="file" id="upload-file" hidden
              accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
-      <p class="note">PDF, Word, Excel, PowerPoint, images or text, up to 10 MB. Uploaded files are stored online so the person you email can open them; anyone with the file's link can open it, so don't upload private documents.</p>
+      <p class="note">PDF, Word, Excel, PowerPoint, images or text, up to 10 MB. Uploaded files are stored online for 30 days so the person you email can open them, then deleted automatically; anyone with the file's link can open it, so don't upload private documents.</p>
     </div>
 
     <div class="fields" data-type="phone" hidden>
@@ -437,7 +437,7 @@
     <dt>Link</dt><dd>Type a website address. We check that the website exists, then make the code.</dd>
     <dt>Wi-Fi</dt><dd>Network name, password and security. Scanning joins the Wi-Fi without typing.</dd>
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
-    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it.</dd>
+    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>
     <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
     <dt>Phone</dt><dd>A phone number. Scanning offers to call it.</dd>
     <dt>SMS</dt><dd>A number and a message. Scanning opens a ready-to-send text.</dd>
@@ -452,7 +452,7 @@
     <dt>Light / Dark</dt><dd>Changes how this page looks. Your QR code stays on white so it scans.</dd>
     <dt id="help-history" hidden>My history</dt><dd id="help-history-text" hidden>Your saved links. Shows on your own computer only, never on the public site.</dd>
   </dl>
-  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links are saved to the site's private history, and uploaded documents are stored online so they can be opened. Wi-Fi, email, phone, SMS and contact details and logos never leave your device.</p>
+  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links are saved to the site's private history, and uploaded documents are stored online for 30 days so they can be opened. Wi-Fi, email, phone, SMS and contact details and logos never leave your device.</p>
 </dialog>
 
 <script src="qrcode.js"></script>
@@ -466,7 +466,7 @@
   };
   const HINTS = {
     link: "Enter a link and press Generate. The code never expires. Links are kept in this site's private history; logos stay on your device.",
-    other: "Fill in the details and press Generate. These details stay on your device and are never saved; only documents you upload are stored online.",
+    other: "Fill in the details and press Generate. These details stay on your device and are never saved; only documents you upload are stored online, for 30 days.",
   };
 
   // Database (Supabase). The publishable key is meant to be public: the database only
