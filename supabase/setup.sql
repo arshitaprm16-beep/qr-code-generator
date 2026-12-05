@@ -23,7 +23,9 @@ grant insert on public.qr_links to anon;
 -- File uploads for the Email QR type. Files are public so the person who gets the email can
 -- open them, but only through their long random link: nobody can list, change or delete them.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('email-files', 'email-files', true, 10485760, array[
+-- 11 MB: the page allows 10 MB, and a password-locked file is a little bigger (application/octet-stream).
+values ('email-files', 'email-files', true, 11534336, array[
+  'application/octet-stream',
   'application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain', 'text/csv',
   'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
