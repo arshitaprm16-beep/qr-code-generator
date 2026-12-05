@@ -326,16 +326,13 @@
       <p class="heading" style="margin-top:14px">Attach files (optional)</p>
       <p class="note" style="margin-top:0">Upload a document from your device, or add a link to a file on Google Drive, Dropbox or any website. The email will include a link to each file.</p>
       <div id="attachments"></div>
-      <label for="upload-pass" style="margin-top:12px">Password for uploads (optional)</label>
-      <input class="input" id="upload-pass" type="text" autocomplete="off" spellcheck="false" placeholder="Leave empty for no password">
-      <p class="note" style="margin-bottom:4px">Type it before you upload. The document is locked on your device, so only someone with the password can open it. The password is not put in the QR code: tell it to the receiver yourself, by phone or message.</p>
       <div class="row" id="attach-buttons">
         <button type="button" id="upload-add">Upload document</button>
         <button type="button" id="attach-add">+ Attach file link</button>
       </div>
       <input type="file" id="upload-file" hidden
              accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
-      <p class="note">PDF, Word, Excel, PowerPoint, images or text, up to 10 MB. Uploaded files are stored online for 30 days so the person you email can open them, then deleted automatically. Without a password, anyone with the file's link can open it, so use a password for private documents.</p>
+      <p class="note">PDF, Word, Excel, PowerPoint, images or text, up to 10 MB. Uploaded files are stored online for 30 days so the person you email can open them, then deleted automatically. Anyone with the file's link can open it, so don't upload private documents.</p>
     </div>
 
     <div class="fields" data-type="phone" hidden>
@@ -440,9 +437,7 @@
     <dt>Link</dt><dd>Type a website address. We check that the website exists, then make the code.</dd>
     <dt>Wi-Fi</dt><dd>Network name, password and security. Scanning joins the Wi-Fi without typing.</dd>
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
-    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>
-    <dt>Upload password</dt><dd>Optional. Type a password (6 or more characters) before uploading. The document is locked on your device, and the receiver must type the password to open it. Tell them the password yourself; it is not in the QR code.</dd>
-    <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
+    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>    <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
     <dt>Phone</dt><dd>A phone number. Scanning offers to call it.</dd>
     <dt>SMS</dt><dd>A number and a message. Scanning opens a ready-to-send text.</dd>
     <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
@@ -993,29 +988,19 @@
     if (!UPLOAD_TYPES.test(file.type))
       return say("This kind of file can't be uploaded. Please use a PDF, Word, Excel, PowerPoint, image or text file.", true);
 
-    const password = $("upload-pass").value;
-    if (password && password.length < 6) {
-      $("upload-pass").setAttribute("aria-invalid", "true");
-      $("upload-pass").focus();
-      return say("Please use a password with at least 6 characters, or leave it empty.", true);
-    }
-    $("upload-pass").removeAttribute("aria-invalid");
-
     const name = file.name.replace(/[\r\n]/g, " ").trim() || "document";
     const safe = name.replace(/[^\w.-]+/g, "_").slice(-80);
-    // The random part keeps each link private; locked files get ".locked" and open through open.html.
-    const path = `${crypto.randomUUID()}/${safe}${password ? ".locked" : ""}`;
+    const path = `${crypto.randomUUID()}/${safe}`; // the random part keeps each link private
     const row = addAttachRow('<span class="file-name"></span>');
     const label = row.querySelector(".file-name");
     label.textContent = `Uploading ${name}…`;
     row.dataset.uploading = "";
     say(`Uploading ${name}…`);
     try {
-      const body = password ? await lockFile(file, password) : file;
       const reply = await fetch(`${DATABASE_URL}/storage/v1/object/email-files/${path}`, {
         method: "POST",
-        headers: { apikey: DATABASE_KEY, "Content-Type": body.type, "x-upsert": "false" },
-        body,
+        headers: { apikey: DATABASE_KEY, "Content-Type": file.type, "x-upsert": "false" },
+        body: file,
       });
       if (!reply.ok) throw new Error(reply.status);
     } catch {
@@ -1024,35 +1009,12 @@
       return say("The upload didn't work. Please check your internet connection and try again.", true);
     }
     delete row.dataset.uploading;
-    row.dataset.name = password ? `${name} (password needed)` : name;
-    row.dataset.url = password
-      ? new URL(`open.html#${path}`, location.href).href
-      : `${DATABASE_URL}/storage/v1/object/public/email-files/${path}`;
-    label.textContent = `${password ? "🔒" : "📄"} ${name}`;
+    row.dataset.name = name;
+    row.dataset.url = `${DATABASE_URL}/storage/v1/object/public/email-files/${path}`;
+    label.textContent = `📄 ${name}`;
     label.title = name;
-    say(password
-      ? `${name} is uploaded and locked. Remember to tell the receiver the password. Press Generate to make the email QR code.`
-      : `${name} is uploaded. Press Generate to make the email QR code.`);
+    say(`${name} is uploaded. Press Generate to make the email QR code.`);
   });
-
-  // Locks a file with a password on this device: AES-GCM with a key made from the password (PBKDF2),
-  // so storage only ever holds unreadable data. open.html does the reverse. Layout of the locked file:
-  // "QRLOCK1" | salt (16 bytes) | iv (12 bytes) | encrypted(header length (4 bytes) | header JSON | file).
-  async function lockFile(file, password) {
-    const text = new TextEncoder();
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const base = await crypto.subtle.importKey("raw", text.encode(password), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
-      base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-    const header = text.encode(JSON.stringify({ name: file.name, type: file.type }));
-    const plain = new Uint8Array(4 + header.length + file.size);
-    new DataView(plain.buffer).setUint32(0, header.length);
-    plain.set(header, 4);
-    plain.set(new Uint8Array(await file.arrayBuffer()), 4 + header.length);
-    const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
-    return new Blob([text.encode("QRLOCK1"), salt, iv, sealed], { type: "application/octet-stream" });
-  }
 
   // ---- Color ----
 
