@@ -209,7 +209,20 @@
   .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgb(128 128 128 / 0.6); }
   .attach-row { display: flex; gap: 8px; margin-top: 8px; }
   .attach-row .input { flex: 1; min-width: 0; }
-  #attach-add { margin-top: 8px; }
+  #attach-buttons { margin-top: 8px; }
+  .file-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 2px dashed var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   #logo-preview {
     width: 48px;
     height: 48px;
@@ -311,9 +324,15 @@
       <label for="email-body">Message (optional)</label>
       <textarea class="input" id="email-body" rows="3"></textarea>
       <p class="heading" style="margin-top:14px">Attach files (optional)</p>
-      <p class="note" style="margin-top:0">A QR code can't carry a file, so add a link to it: a PDF, PNG or document on Google Drive, Dropbox, OneDrive or any website. The links go into the email.</p>
+      <p class="note" style="margin-top:0">Upload a document from your device, or add a link to a file on Google Drive, Dropbox or any website. The email will include a link to each file.</p>
       <div id="attachments"></div>
-      <button type="button" id="attach-add">+ Attach file link</button>
+      <div class="row" id="attach-buttons">
+        <button type="button" id="upload-add">Upload document</button>
+        <button type="button" id="attach-add">+ Attach file link</button>
+      </div>
+      <input type="file" id="upload-file" hidden
+             accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+      <p class="note">PDF, Word, Excel, PowerPoint, images or text, up to 10 MB. Uploaded files are stored online so the person you email can open them; anyone with the file's link can open it, so don't upload private documents.</p>
     </div>
 
     <div class="fields" data-type="phone" hidden>
@@ -418,7 +437,8 @@
     <dt>Link</dt><dd>Type a website address. We check that the website exists, then make the code.</dd>
     <dt>Wi-Fi</dt><dd>Network name, password and security. Scanning joins the Wi-Fi without typing.</dd>
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
-    <dt>Attach files</dt><dd>In Email, add links to your files (PDF, PNG, Google Drive, Dropbox). We check each link opens, then put them in the email.</dd>
+    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it.</dd>
+    <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
     <dt>Phone</dt><dd>A phone number. Scanning offers to call it.</dd>
     <dt>SMS</dt><dd>A number and a message. Scanning opens a ready-to-send text.</dd>
     <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
@@ -432,7 +452,7 @@
     <dt>Light / Dark</dt><dd>Changes how this page looks. Your QR code stays on white so it scans.</dd>
     <dt id="help-history" hidden>My history</dt><dd id="help-history-text" hidden>Your saved links. Shows on your own computer only, never on the public site.</dd>
   </dl>
-  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links are saved to the site's private history; Wi-Fi, email, phone, SMS and contact details and logos never leave your device.</p>
+  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links are saved to the site's private history, and uploaded documents are stored online so they can be opened. Wi-Fi, email, phone, SMS and contact details and logos never leave your device.</p>
 </dialog>
 
 <script src="qrcode.js"></script>
@@ -446,7 +466,7 @@
   };
   const HINTS = {
     link: "Enter a link and press Generate. The code never expires. Links are kept in this site's private history; logos stay on your device.",
-    other: "Fill in the details and press Generate. These details stay on your device and are never saved.",
+    other: "Fill in the details and press Generate. These details stay on your device and are never saved; only documents you upload are stored online.",
   };
 
   // Database (Supabase). The publishable key is meant to be public: the database only
@@ -588,8 +608,14 @@
       const to = value("email-to");
       if (!to) fail("email-to", "Enter an email address first.");
       await checkEmail("email-to");
+      if ($("attachments").querySelector("[data-uploading]")) fail("upload-add", "Please wait until your document has finished uploading.");
       const files = [];
-      for (const field of document.querySelectorAll("#attachments .input")) {
+      for (const row of $("attachments").children) {
+        if (row.dataset.url) {
+          files.push(`${row.dataset.name}: ${row.dataset.url}`);
+          continue;
+        }
+        const field = row.querySelector(".input");
         if (!field.value.trim()) continue;
         const link = parseLink(field.value);
         if (!link || !/^https?:/.test(link)) fail(field.id, "This file link has a mistake. Please enter it again, for example drive.google.com/file/…");
@@ -922,26 +948,73 @@
     });
   }
 
-  // File links for the Email type, up to five.
+  // Files for the Email type: uploaded documents or links, up to five in all.
   let attachCount = 0;
-  const attachLimit = () => ($("attach-add").hidden = $("attachments").children.length >= 5);
-  $("attach-add").addEventListener("click", () => {
-    const id = `attach-${++attachCount}`;
+  const attachLimit = () => ($("attach-buttons").hidden = $("attachments").children.length >= 5);
+  function addAttachRow(inside) {
     const row = document.createElement("div");
     row.className = "attach-row";
-    row.innerHTML = `<input class="input" id="${id}" type="text" inputmode="url" placeholder="drive.google.com/file/…"
-      aria-label="File link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button">Remove</button>`;
-    row.querySelector("button").addEventListener("click", () => {
+    row.innerHTML = `${inside}<button type="button">Remove</button>`;
+    row.lastChild.addEventListener("click", () => {
       row.remove();
       attachLimit();
       edits++;
       content = null;
       render();
-      $("attach-add").hidden ? $("email-body").focus() : $("attach-add").focus();
+      $("attach-buttons").hidden ? $("email-body").focus() : $("upload-add").focus();
     });
     $("attachments").append(row);
     attachLimit();
+    edits++;
+    content = null;
+    render();
+    return row;
+  }
+  $("attach-add").addEventListener("click", () => {
+    const id = `attach-${++attachCount}`;
+    addAttachRow(`<input class="input" id="${id}" type="text" inputmode="url" placeholder="drive.google.com/file/…"
+      aria-label="File link" autocomplete="off" autocapitalize="off" spellcheck="false">`);
     $(id).focus();
+  });
+
+  // Uploads go to the "email-files" storage bucket, which only accepts new files (see supabase/setup.sql).
+  const UPLOAD_TYPES = /^(application\/pdf|image\/(png|jpeg|gif|webp)|text\/(plain|csv)|application\/(msword|vnd\.ms-excel|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)))$/;
+  const UPLOAD_LIMIT = 10 * 1024 * 1024;
+  $("upload-add").addEventListener("click", () => $("upload-file").click());
+  $("upload-file").addEventListener("change", async () => {
+    const [file] = $("upload-file").files;
+    $("upload-file").value = ""; // lets the same file be chosen again
+    if (!file) return;
+    if (file.size > UPLOAD_LIMIT) return say("This file is bigger than 10 MB. Please choose a smaller file.", true);
+    if (!UPLOAD_TYPES.test(file.type))
+      return say("This kind of file can't be uploaded. Please use a PDF, Word, Excel, PowerPoint, image or text file.", true);
+
+    const name = file.name.replace(/[\r\n]/g, " ").trim() || "document";
+    const safe = name.replace(/[^\w.-]+/g, "_").slice(-80);
+    const path = `${crypto.randomUUID()}/${safe}`; // the random part keeps each link private
+    const row = addAttachRow('<span class="file-name"></span>');
+    const label = row.querySelector(".file-name");
+    label.textContent = `Uploading ${name}…`;
+    row.dataset.uploading = "";
+    say(`Uploading ${name}…`);
+    try {
+      const reply = await fetch(`${DATABASE_URL}/storage/v1/object/email-files/${path}`, {
+        method: "POST",
+        headers: { apikey: DATABASE_KEY, "Content-Type": file.type, "x-upsert": "false" },
+        body: file,
+      });
+      if (!reply.ok) throw new Error(reply.status);
+    } catch {
+      row.remove();
+      attachLimit();
+      return say("The upload didn't work. Please check your internet connection and try again.", true);
+    }
+    delete row.dataset.uploading;
+    row.dataset.name = name;
+    row.dataset.url = `${DATABASE_URL}/storage/v1/object/public/email-files/${path}`;
+    label.textContent = `📄 ${name}`;
+    label.title = name;
+    say(`${name} is uploaded. Press Generate to make the email QR code.`);
   });
 
   // ---- Color ----
