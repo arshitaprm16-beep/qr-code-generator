@@ -149,8 +149,21 @@
     object-fit: contain;
   }
 
+  #history-link {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    padding: 8px 14px;
+    border: 2px solid var(--action);
+    border-radius: 8px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
   @media (max-width: 800px) {
     body { align-items: start; }
+    #history-link { position: static; display: inline-block; margin-bottom: 16px; }
     main { grid-template-columns: minmax(0, 1fr); max-width: 460px; gap: 20px; }
     #form, #code, #style, #actions { grid-area: auto; }
     h1 { margin-bottom: 24px; }
@@ -162,6 +175,7 @@
 </style>
 </head>
 <body>
+<a id="history-link" href="history.html" hidden>My history</a>
 <main>
   <form id="form" novalidate>
     <h1>ENTER URL AND GET QR CODE</h1>
@@ -520,6 +534,13 @@
     }
   });
   $("copy").hidden = !(navigator.clipboard && window.ClipboardItem);
+
+  // The History button shows only on devices where the owner switched it on, by opening
+  // the site once with #owner-on (or off again with #owner-off). Reading still needs a login.
+  if (location.hash === "#owner-on") localStorage.setItem("qr-owner", "yes");
+  if (location.hash === "#owner-off") localStorage.removeItem("qr-owner");
+  if (/^#owner-o(n|ff)$/.test(location.hash)) history.replaceState(null, "", location.pathname);
+  $("history-link").hidden = localStorage.getItem("qr-owner") !== "yes";
 
   setColor($("color").value);
   render();
