@@ -193,7 +193,23 @@
   .swatch:hover { border-color: var(--ink); }
   .swatch[aria-pressed="true"] { border-color: var(--page); box-shadow: 0 0 0 3px var(--ink); }
   #color { padding: 3px; background: var(--field); cursor: pointer; }
-  .custom { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; cursor: pointer; }
+  .custom { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 400; cursor: pointer; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .chip {
+    min-height: 44px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-color: var(--line);
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .chip[aria-pressed="true"] { border-color: var(--action); box-shadow: inset 0 0 0 2px var(--action); font-weight: 700; }
+  .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgb(128 128 128 / 0.6); }
+  .attach-row { display: flex; gap: 8px; margin-top: 8px; }
+  .attach-row .input { flex: 1; min-width: 0; }
+  #attach-add { margin-top: 8px; }
   #logo-preview {
     width: 48px;
     height: 48px;
@@ -294,6 +310,10 @@
       <input class="input" id="email-subject" type="text">
       <label for="email-body">Message (optional)</label>
       <textarea class="input" id="email-body" rows="3"></textarea>
+      <p class="heading" style="margin-top:14px">Attach files (optional)</p>
+      <p class="note" style="margin-top:0">A QR code can't carry a file, so add a link to it: a PDF, PNG or document on Google Drive, Dropbox, OneDrive or any website. The links go into the email.</p>
+      <div id="attachments"></div>
+      <button type="button" id="attach-add">+ Attach file link</button>
     </div>
 
     <div class="fields" data-type="phone" hidden>
@@ -340,14 +360,21 @@
   <section id="style" aria-label="Style">
     <div class="group" role="group" aria-labelledby="color-heading">
       <p class="heading" id="color-heading">QR color</p>
-      <div class="row">
-        <button type="button" class="swatch" data-colors="#000000" aria-label="Black"></button>
-        <button type="button" class="swatch" data-colors="#1746c7" aria-label="Blue"></button>
-        <button type="button" class="swatch" data-colors="#0b6b3a" aria-label="Green"></button>
-        <button type="button" class="swatch" data-colors="#b3162b" aria-label="Red"></button>
-        <button type="button" class="swatch" data-colors="#6b21a8" aria-label="Purple"></button>
-        <label class="custom"><input type="color" id="color" value="#000000">Any color</label>
+      <div class="chips">
+        <button type="button" class="chip" data-colors="#c62828"><span class="dot"></span>Red</button>
+        <button type="button" class="chip" data-colors="#1565c0"><span class="dot"></span>Blue</button>
+        <button type="button" class="chip" data-colors="#b08800"><span class="dot"></span>Yellow</button>
+        <button type="button" class="chip" data-colors="#2e7d32"><span class="dot"></span>Green</button>
+        <button type="button" class="chip" data-colors="#d35400"><span class="dot"></span>Orange</button>
+        <button type="button" class="chip" data-colors="#6b21a8"><span class="dot"></span>Purple</button>
+        <button type="button" class="chip" data-colors="#d81b60"><span class="dot"></span>Pink</button>
+        <button type="button" class="chip" data-colors="#795548"><span class="dot"></span>Brown</button>
+        <button type="button" class="chip" data-colors="#000000"><span class="dot"></span>Black</button>
+        <button type="button" class="chip" data-colors="#ffffff" data-background="#000000"><span class="dot"></span>White</button>
+        <button type="button" class="chip" data-colors="#616161"><span class="dot"></span>Grey</button>
       </div>
+      <p class="note">Light colors use deeper shades so phones can still scan the code.</p>
+      <label class="custom"><input type="color" id="color" value="#000000">Any color</label>
       <p class="subheading">Gradient (multicolor)</p>
       <div class="row">
         <button type="button" class="swatch" data-colors="#1746c7,#0b6b3a" aria-label="Ocean gradient"></button>
@@ -356,6 +383,7 @@
         <button type="button" class="swatch" data-colors="#b3162b,#6b21a8,#1746c7,#0b6b3a" aria-label="Rainbow gradient"></button>
       </div>
       <p class="note error" id="color-note" role="status" hidden>This color is too light for some phones to scan. Pick a darker one.</p>
+      <p class="note" id="invert-note" role="status" hidden>White makes a white code on black. Most phone cameras read it, but some older scanner apps can't, so test it before printing.</p>
     </div>
 
     <div class="group" role="group" aria-labelledby="size-heading">
@@ -389,11 +417,12 @@
   <dl class="help-list">
     <dt>Link</dt><dd>Type a website address. We check that the website exists, then make the code.</dd>
     <dt>Wi-Fi</dt><dd>Network name, password and security. Scanning joins the Wi-Fi without typing.</dd>
-    <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email.</dd>
+    <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
+    <dt>Attach files</dt><dd>In Email, add links to your files (PDF, PNG, Google Drive, Dropbox). We check each link opens, then put them in the email.</dd>
     <dt>Phone</dt><dd>A phone number. Scanning offers to call it.</dd>
     <dt>SMS</dt><dd>A number and a message. Scanning opens a ready-to-send text.</dd>
-    <dt>Contact</dt><dd>Name, phone, email and more. Scanning saves the contact to the phone.</dd>
-    <dt>Color</dt><dd>One solid color or a multicolor gradient. Dark colors scan best.</dd>
+    <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
+    <dt>Color</dt><dd>11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.</dd>
     <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
     <dt>Logo</dt><dd>Puts your logo in the middle. The code adds extra error correction so it still scans.</dd>
     <dt>PNG</dt><dd>An image for websites, chats and slides.</dd>
@@ -431,14 +460,16 @@
   const $ = (id) => document.getElementById(id);
   const input = $("link");
   const generate = $("generate");
-  const swatches = [...document.querySelectorAll(".swatch")];
+  const swatches = [...document.querySelectorAll("[data-colors]")];
 
   let type = "link"; // which kind of QR code the form makes
   let content = null; // { text, summary, name } the person last generated
   let qr = null; // the code on screen
   let logo = null; // { canvas, dataURL }
   let colors = ["#000000"]; // one color, or the stops of a gradient
+  let background = "#ffffff"; // black only for a white code
   let size = "medium";
+  let edits = 0; // counts changes to the form, so a slow check can tell it's out of date
 
   // ---- What goes in the code ----
 
@@ -472,12 +503,72 @@
     return number;
   }
 
+  // A mobile number needs at least 10 digits (country code optional).
+  function mobileProblem(text) {
+    const number = text.replace(/[\s().-]/g, "");
+    if (!/^\+?\d+$/.test(number)) return "This mobile number has a mistake. Please fill the correct mobile number, for example +91 98765 43210.";
+    const digits = number.replace("+", "").length;
+    if (digits < 10) return "Please fill the correct mobile number. It needs at least 10 digits.";
+    if (digits > 15) return "This mobile number is too long. Please fill the correct mobile number.";
+    return null;
+  }
+
+  // Throwaway inboxes, common typing slips and obvious test addresses.
+  const DISPOSABLE = ["mailinator.com", "10minutemail.com", "guerrillamail.com", "guerrillamail.net", "sharklasers.com",
+    "tempmail.com", "temp-mail.org", "tempmail.net", "tempail.com", "yopmail.com", "trashmail.com", "getnada.com",
+    "dispostable.com", "maildrop.cc", "throwawaymail.com", "fakeinbox.com", "mailnesia.com", "mintemail.com",
+    "emailondeck.com", "moakt.com", "spamgourmet.com", "mohmal.com", "mytemp.email", "tempr.email", "discard.email"];
+  const TYPOS = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com",
+    "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.cm": "gmail.com", "yaho.com": "yahoo.com",
+    "yahoo.co": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "hotmail.co": "hotmail.com",
+    "outlok.com": "outlook.com", "outlook.co": "outlook.com", "redifmail.com": "rediffmail.com", "icloud.co": "icloud.com" };
+  const FAKE_NAMES = /^(test|testing|fake|spam|asdf|asdfgh|qwerty|xyz|abc123|null|none|nobody|noemail)$/i;
+  const FAKE_DOMAINS = ["example.com", "example.org", "example.net", "test.com", "fake.com", "email.com.com"];
+
+  // True if the domain can receive email, false if it can't, null if we couldn't find out.
+  async function domainTakesMail(domain) {
+    const ask = async (kind) => {
+      const reply = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${kind}`,
+        { signal: AbortSignal.timeout(6000) });
+      return reply.json();
+    };
+    try {
+      const mx = await ask("MX");
+      if (mx.Status === 3) return false; // no such domain
+      if (mx.Status !== 0) return null;
+      const servers = (mx.Answer || []).filter((a) => a.type === 15);
+      if (servers.length) return !servers.every((a) => /^0 \.?$/.test(a.data)); // "0 ." means "takes no mail"
+      const a = await ask("A"); // with no mail server listed, mail goes to the domain itself
+      return Boolean((a.Answer || []).some((r) => r.type === 1));
+    } catch {
+      return null;
+    }
+  }
+
+  // Returns a reminder if the address is mistyped, fake, throwaway or can't receive mail.
+  async function emailProblem(address) {
+    if (!EMAIL.test(address)) return "This email address has a mistake. Please enter it again, for example name@gmail.com.";
+    const [name, domain] = [address.split("@")[0], address.split("@")[1].toLowerCase()];
+    if (TYPOS[domain]) return `Did you mean ${name}@${TYPOS[domain]}? Please check the email address.`;
+    if (FAKE_NAMES.test(name) || FAKE_DOMAINS.includes(domain)) return "This looks like a fake or test email address. Please enter a real one.";
+    if (DISPOSABLE.some((d) => domain === d || domain.endsWith("." + d)))
+      return "This is a temporary (throwaway) email address. Please enter a real one.";
+    if ((await domainTakesMail(domain)) === false)
+      return "This email address can't receive mail: its website part doesn't exist. Please check it and enter it again.";
+    return null;
+  }
+  async function checkEmail(id) {
+    const problem = await emailProblem(value(id));
+    if (problem) fail(id, problem);
+  }
+
   // Each builder reads its fields and returns what to encode, or throws { id, text } for a mistake.
   const BUILDERS = {
-    link() {
+    async link() {
       if (!value("link")) fail("link", "Enter a link first, such as example.com/page.");
       const link = parseLink(input.value);
       if (!link) fail("link", "This link has a mistake. Please enter the link again, for example example.com/page.");
+      if (!(await linkWorks(link))) fail("link", "We couldn't find this website. Please check the link and enter it again.");
       const host = new URL(link).hostname.replace(/[^a-z0-9.-]/gi, "");
       return { text: link, summary: `Opens ${link}`, name: `qr-${host || "link"}` };
     },
@@ -493,13 +584,24 @@
       const pass = security === "nopass" ? "" : `P:${escape(password)};`;
       return { text: `WIFI:T:${security};S:${escape(ssid)};${pass};`, summary: `Joins the Wi-Fi network "${ssid}"`, name: "qr-wifi" };
     },
-    email() {
+    async email() {
       const to = value("email-to");
       if (!to) fail("email-to", "Enter an email address first.");
-      if (!EMAIL.test(to)) fail("email-to", "This email address has a mistake. Please enter it again, for example name@example.com.");
-      const query = [["subject", value("email-subject")], ["body", $("email-body").value.trim()]]
+      await checkEmail("email-to");
+      const files = [];
+      for (const field of document.querySelectorAll("#attachments .input")) {
+        if (!field.value.trim()) continue;
+        const link = parseLink(field.value);
+        if (!link || !/^https?:/.test(link)) fail(field.id, "This file link has a mistake. Please enter it again, for example drive.google.com/file/…");
+        if (!(await linkWorks(link))) fail(field.id, "We couldn't open this file link. Please check it and enter it again.");
+        files.push(link);
+      }
+      let body = $("email-body").value.trim();
+      if (files.length) body += `${body ? "\n\n" : ""}Attached files:\n${files.map((f, i) => `${i + 1}. ${f}`).join("\n")}`;
+      const query = [["subject", value("email-subject")], ["body", body]]
         .filter(([, text]) => text).map(([key, text]) => `${key}=${encodeURIComponent(text)}`).join("&");
-      return { text: `mailto:${to}${query && "?" + query}`, summary: `Writes an email to ${to}`, name: "qr-email" };
+      const extra = files.length ? ` with ${files.length} file link${files.length > 1 ? "s" : ""}` : "";
+      return { text: `mailto:${to}${query && "?" + query}`, summary: `Writes an email to ${to}${extra}`, name: "qr-email" };
     },
     phone() {
       const number = phoneFrom("phone-number");
@@ -509,15 +611,15 @@
       const number = phoneFrom("sms-number");
       return { text: `SMSTO:${number}:${$("sms-text").value.trim()}`, summary: `Texts ${number}`, name: "qr-sms" };
     },
-    contact() {
+    async contact() {
       const first = value("vc-first");
       const last = value("vc-last");
       if (!first && !last) fail("vc-first", "Enter the contact's name.");
       const phone = cleanPhone("vc-phone");
       const email = value("vc-email");
-      if (!phone && !email) fail("vc-phone", "Enter a phone number or an email address for the contact.");
-      if (phone && !PHONE.test(phone)) fail("vc-phone", "This phone number has a mistake. Please enter it again, for example +91 98765 43210.");
-      if (email && !EMAIL.test(email)) fail("vc-email", "This email address has a mistake. Please enter it again.");
+      if (!phone && !email) fail("vc-phone", "Enter a mobile number or an email address for the contact.");
+      if (phone && mobileProblem(phone)) fail("vc-phone", mobileProblem(phone));
+      if (email) await checkEmail("vc-email");
       let website = "";
       if (value("vc-url")) {
         website = parseLink(value("vc-url"));
@@ -581,7 +683,7 @@
     const px = SIZES[size].px;
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
       `viewBox="0 0 ${full} ${full}" width="${px}" height="${px}" shape-rendering="crispEdges">${defs}` +
-      `<path fill="#fff" d="M0 0h${full}v${full}H0z"/><path fill="${fill}" d="${path}"/>${picture}</svg>`;
+      `<path fill="${background}" d="M0 0h${full}v${full}H0z"/><path fill="${fill}" d="${path}"/>${picture}</svg>`;
   }
 
   function toPNG({ size: modules, isDark }) {
@@ -592,7 +694,7 @@
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
     context.scale(scale, scale);
-    context.fillStyle = "#fff";
+    context.fillStyle = background;
     context.fillRect(0, 0, full, full);
     if (colors.length === 1) {
       context.fillStyle = colors[0];
@@ -641,6 +743,7 @@
     }
     // Flip the page so y runs downward, in modules, as it does in the other formats.
     let drawing = `${scale.toFixed(5)} 0 0 ${(-scale).toFixed(5)} ${(595 - width) / 2} ${(842 + width) / 2} cm\n`;
+    if (background !== "#ffffff") drawing += `${pdfRGB(background)} rg 0 0 ${full} ${full} re f\n`;
     let shading = "";
     if (colors.length === 1) {
       drawing += `${pdfRGB(colors[0])} rg\n${squares}f\n`;
@@ -769,29 +872,25 @@
     content = null;
     render();
 
+    const startType = type;
+    const startEdits = edits;
+    const outOfDate = () => type !== startType || edits !== startEdits; // the person changed something meanwhile
+    say("Checking…");
+    generate.disabled = true;
     let next;
     try {
-      next = BUILDERS[type]();
+      next = await BUILDERS[type]();
     } catch (problem) {
       if (!problem.id) throw problem;
-      say(problem.text, true, problem.id);
-      $(problem.id).focus();
-      return;
-    }
-
-    if (type === "link") {
-      const typed = input.value;
-      say("Checking the link…");
-      generate.disabled = true;
-      const works = await linkWorks(next.text);
-      generate.disabled = false;
-      if (input.value !== typed || type !== "link") return; // the person changed something meanwhile
-      if (!works) {
-        say("We couldn't find this website. Please check the link and enter it again.", true, "link");
-        input.focus();
-        return;
+      if (!outOfDate()) {
+        say(problem.text, true, problem.id);
+        $(problem.id).focus();
       }
+      return;
+    } finally {
+      generate.disabled = false;
     }
+    if (outOfDate()) return;
 
     content = next;
     render();
@@ -804,34 +903,80 @@
 
   // Clear the old code as soon as anything changes, so it can't be mistaken for the new one.
   $("form").addEventListener("input", () => {
+    edits++;
     content = null;
     render();
   });
 
+  // Reminders as soon as the person leaves a contact or email field, before they press Generate.
+  $("vc-phone").addEventListener("blur", () => {
+    const problem = value("vc-phone") && mobileProblem(value("vc-phone"));
+    if (problem) say(problem, true, "vc-phone");
+  });
+  for (const id of ["vc-email", "email-to"]) {
+    $(id).addEventListener("blur", async () => {
+      if (!value(id)) return;
+      const at = edits;
+      const problem = await emailProblem(value(id));
+      if (problem && at === edits && !content) say(problem, true, id);
+    });
+  }
+
+  // File links for the Email type, up to five.
+  let attachCount = 0;
+  const attachLimit = () => ($("attach-add").hidden = $("attachments").children.length >= 5);
+  $("attach-add").addEventListener("click", () => {
+    const id = `attach-${++attachCount}`;
+    const row = document.createElement("div");
+    row.className = "attach-row";
+    row.innerHTML = `<input class="input" id="${id}" type="text" inputmode="url" placeholder="drive.google.com/file/…"
+      aria-label="File link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button">Remove</button>`;
+    row.querySelector("button").addEventListener("click", () => {
+      row.remove();
+      attachLimit();
+      edits++;
+      content = null;
+      render();
+      $("attach-add").hidden ? $("email-body").focus() : $("attach-add").focus();
+    });
+    $("attachments").append(row);
+    attachLimit();
+    $(id).focus();
+  });
+
   // ---- Color ----
 
-  // WCAG contrast between a #rrggbb color and white.
-  function contrastWithWhite(color) {
+  // WCAG contrast between two #rrggbb colors.
+  function luminance(color) {
     const [r, g, b] = [1, 3, 5].map((i) => {
       const channel = parseInt(color.slice(i, i + 2), 16) / 255;
       return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
     });
-    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(a, b) {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
   }
 
-  function setColors(next) {
+  function setColors(next, paper = "#ffffff") {
     colors = next.map((c) => c.toLowerCase());
+    background = paper;
     $("color").value = colors[0];
     const key = colors.join(",");
-    swatches.forEach((swatch) => swatch.setAttribute("aria-pressed", swatch.dataset.colors === key));
-    $("color-note").hidden = colors.every((c) => contrastWithWhite(c) >= 3);
+    swatches.forEach((swatch) => swatch.setAttribute("aria-pressed",
+      swatch.dataset.colors === key && (swatch.dataset.background || "#ffffff") === background));
+    $("color-note").hidden = colors.every((c) => contrast(c, background) >= 3);
+    $("invert-note").hidden = background === "#ffffff";
+    $("code").style.background = background;
     if (qr) render();
   }
 
   for (const swatch of swatches) {
     const stops = swatch.dataset.colors.split(",");
-    swatch.style.background = stops.length > 1 ? `linear-gradient(135deg, ${stops.join(", ")})` : stops[0];
-    swatch.addEventListener("click", () => setColors(stops));
+    const paint = stops.length > 1 ? `linear-gradient(135deg, ${stops.join(", ")})` : stops[0];
+    (swatch.querySelector(".dot") || swatch).style.background = paint;
+    swatch.addEventListener("click", () => setColors(stops, swatch.dataset.background));
   }
   $("color").addEventListener("input", () => setColors([$("color").value]));
 
