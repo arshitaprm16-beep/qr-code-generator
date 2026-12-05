@@ -36,3 +36,23 @@ drop policy if exists "Page can upload email files" on storage.objects;
 create policy "Page can upload email files" on storage.objects
   for insert to anon
   with check (bucket_id = 'email-files');
+
+-- Auto-delete: uploaded files are removed 30 days after upload. Every day at 03:00 UTC a cron job
+-- calls the Edge Function delete-old-files (supabase/functions/delete-old-files/index.ts), which
+-- asks this function for old file names and deletes them through Storage. Only the Edge Function's
+-- service role can call it. The Edge Function runs with "Verify JWT" off; calling it only removes
+-- files that are already older than 30 days.
+create or replace function public.old_email_files()
+returns table (name text) language sql security definer set search_path = '' as $$
+  select o.name from storage.objects o
+  where o.bucket_id = 'email-files' and o.created_at < now() - interval '30 days'
+  limit 1000
+$$;
+revoke execute on function public.old_email_files() from public, anon, authenticated;
+grant execute on function public.old_email_files() to service_role;
+
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
+select cron.schedule('delete-old-email-files', '0 3 * * *',
+  $job$ select net.http_post(url := 'https://qapgesahxcabqvfwxlct.supabase.co/functions/v1/delete-old-files',
+                             body := '{}'::jsonb) $job$);
