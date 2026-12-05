@@ -1,0 +1,25 @@
+# Supabase pauses free projects after about a week without visits, which would stop link history and
+# document uploads. This visits the project every 2 days by running the old-file cleanup, which reads
+# the database and deletes only files older than 30 days.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Visit the Supabase project
+        run: curl --fail --silent --show-error -X POST -H "Content-Type: application/json" -d "{}" https://qapgesahxcabqvfwxlct.supabase.co/functions/v1/delete-old-files
+
+      - name: Keep this schedule switched on
+        # GitHub switches off schedules in repositories with no changes for 60 days; this resets that.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-supabase-awake.yml/enable"
