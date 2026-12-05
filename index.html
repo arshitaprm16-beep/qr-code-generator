@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QR Generator</title>
-<meta name="description" content="Turn any link into a QR code in your own color, with your own logo.">
+<meta name="description" content="Make QR codes for links, Wi-Fi, email, phone, SMS and contacts, in your own colors, with your own logo.">
+<script>try { const t = localStorage.getItem("qr-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <style>
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --page: #dfe9f5;
     --ink: #10233f;
     --muted: #465a78;
@@ -18,8 +19,21 @@
     --on-action: #ffffff;
     --error: #a81e2d;
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0e1a2d;
+    --ink: #eaf1fb;
+    --muted: #a9bad3;
+    --field: #17263f;
+    --line: #6079a0;
+    --action: #9dbbff;
+    --action-hover: #c0d4ff;
+    --on-action: #0b1830;
+    --error: #ff9ea6;
+  }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --page: #0e1a2d;
       --ink: #eaf1fb;
       --muted: #a9bad3;
@@ -38,54 +52,91 @@
   body {
     margin: 0;
     min-height: 100vh;
-    min-height: 100dvh;
-    display: grid;
-    align-items: center;
-    padding: 32px 20px;
+    padding: 16px clamp(16px, 4vw, 40px) 48px;
     background: var(--page);
     color: var(--ink);
     font: 17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
   }
 
-  /* Reading order is link, code, style, download. Wide screens put the code on the right. */
-  main {
-    width: 100%;
-    max-width: 1040px;
+  .top {
+    max-width: 1120px;
     margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .button-link {
+    border: 2px solid var(--action);
+    border-radius: 8px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tool {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Reading order is details, code, style. Wide screens keep the code on the right. */
+  main {
+    max-width: 1120px;
+    margin: 20px auto 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-    gap: 16px 72px;
+    gap: 32px 72px;
+    align-items: start;
   }
-  #form { grid-area: 1 / 1; align-self: end; }
-  #code { grid-area: 1 / 2 / span 2; align-self: start; }
-  #style { grid-area: 2 / 1 / span 2; align-self: start; }
-  #actions { grid-area: 3 / 2; }
+  #form, #style { grid-column: 1; }
+  #output { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
 
   h1 {
-    margin: 0 0 28px;
+    margin: 0 0 24px;
     font-family: Bahnschrift, "DIN Alternate", system-ui, sans-serif;
-    font-size: clamp(2.1rem, 5vw, 3.2rem);
+    font-size: clamp(2rem, 5vw, 3.2rem);
     font-weight: 700;
     line-height: 1.08;
     text-wrap: balance;
   }
   label, .heading { display: block; margin: 0 0 8px; font-size: 17px; font-weight: 600; }
-  .entry { display: flex; gap: 10px; }
-  #link {
-    flex: 1;
-    min-width: 0;
-    height: 56px;
+  .subheading { margin: 14px 0 8px; font-size: 15px; color: var(--muted); }
+
+  .choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 22px; }
+  .choices button { padding: 0 6px; }
+  @media (max-width: 560px) { .choices { grid-template-columns: repeat(3, 1fr); } }
+  .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button, .sizes button { min-height: 44px; font-size: 16px; }
+  .sizes button { padding: 0 16px; }
+  .choices button[aria-pressed="true"], .sizes button[aria-pressed="true"] {
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  .fields label:not(:first-child), .pair { margin-top: 14px; }
+  .pair label { margin-top: 0 !important; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .input {
+    display: block;
+    width: 100%;
+    height: 52px;
     padding: 0 16px;
     border: 2px solid var(--line);
     border-radius: 8px;
     background: var(--field);
     color: inherit;
     font: inherit;
-    font-size: 18px;
   }
-  #link::placeholder { color: var(--muted); opacity: 1; }
-  #link[aria-invalid="true"] { border-color: var(--error); }
+  #link { height: 56px; font-size: 18px; }
+  textarea.input { height: auto; min-height: 88px; padding: 12px 16px; resize: vertical; }
+  .input::placeholder { color: var(--muted); opacity: 1; }
+  .input[aria-invalid="true"] { border-color: var(--error); }
+  .input:disabled { opacity: 0.5; }
   :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  #generate { margin-top: 18px; min-width: 200px; }
 
   .note { margin: 10px 0 0; color: var(--muted); }
   .error { color: var(--error); }
@@ -101,11 +152,13 @@
   #code {
     aspect-ratio: 1;
     width: 100%;
+    display: grid;
+    place-items: center;
     border-radius: 12px;
     background: #ffffff;
     overflow: hidden;
   }
-  #code svg { display: block; width: 100%; height: 100%; }
+  #code svg { display: block; width: var(--preview, 81%); height: auto; transition: width 0.15s; }
 
   button {
     min-height: 48px;
@@ -117,17 +170,18 @@
     font: inherit;
     font-weight: 600;
     white-space: nowrap;
+    text-decoration: none;
     cursor: pointer;
   }
-  button:hover { border-color: var(--action-hover); color: var(--action-hover); }
-  button.primary { background: var(--action); color: var(--on-action); }
-  button.primary:hover { background: var(--action-hover); color: var(--on-action); }
+  button:hover, .tool:hover { border-color: var(--action-hover); color: var(--action-hover); }
+  button.primary, button.primary:hover { background: var(--action); color: var(--on-action); }
+  button.primary:hover { background: var(--action-hover); }
   button:disabled { opacity: 0.45; pointer-events: none; }
-  #actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  #actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   #actions button { flex: 1 1 auto; }
 
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .group + .group { margin-top: 20px; }
+  .group + .group { margin-top: 24px; }
   .swatch, #color {
     width: 44px;
     height: 44px;
@@ -149,60 +203,169 @@
     object-fit: contain;
   }
 
-  #history-link {
-    position: absolute;
-    top: 16px;
-    right: 20px;
-    padding: 8px 14px;
-    border: 2px solid var(--action);
-    border-radius: 8px;
-    color: var(--action);
-    font-weight: 600;
-    text-decoration: none;
+  dialog {
+    width: min(600px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 24px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--field);
+    color: var(--ink);
   }
+  dialog::backdrop { background: rgb(5 12 24 / 0.6); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .dialog-head h2 { margin: 0; font-size: 24px; }
+  .help-list { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0; }
+  .help-list dt { font-weight: 700; }
+  .help-list dd { margin: 0; color: var(--muted); }
+  .tip { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 
-  @media (max-width: 800px) {
-    body { align-items: start; }
-    #history-link { position: static; display: inline-block; margin-bottom: 16px; }
-    main { grid-template-columns: minmax(0, 1fr); max-width: 460px; gap: 20px; }
-    #form, #code, #style, #actions { grid-area: auto; }
-    h1 { margin-bottom: 24px; }
+  /* Laptop and tablet landscape */
+  @media (max-width: 1024px) {
+    main { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); column-gap: 40px; }
   }
+  /* Tablet portrait and phone: one column */
+  @media (max-width: 800px) {
+    main { grid-template-columns: minmax(0, 1fr); max-width: 560px; gap: 28px; margin-top: 16px; }
+    #form, #style, #output { grid-column: auto; grid-row: auto; position: static; }
+    .top { max-width: 560px; }
+  }
+  /* Phone */
   @media (max-width: 480px) {
-    .entry { flex-direction: column; }
-    #link { flex: none; }
+    .pair { grid-template-columns: 1fr; }
+    #generate { width: 100%; }
+    #actions button { flex-basis: calc(50% - 5px); }
+    .help-list { grid-template-columns: 1fr; gap: 2px; }
+    .help-list dd { margin-bottom: 10px; }
+    dialog { padding: 20px 18px; }
   }
 </style>
 </head>
 <body>
-<a id="history-link" href="../My-QR-History/history.html" hidden>My history</a>
+<header class="top">
+  <a id="history-link" class="tool button-link" href="../My-QR-History/history.html" hidden>My history</a>
+  <button type="button" id="theme" class="tool"></button>
+  <button type="button" id="help-open" class="tool">? Help</button>
+</header>
+
 <main>
   <form id="form" novalidate>
     <h1>ENTER URL AND GET QR CODE</h1>
-    <label for="link">Your link</label>
-    <div class="entry">
-      <input id="link" type="text" inputmode="url" placeholder="example.com/page"
-             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-             aria-describedby="message" autofocus>
-      <button class="primary">Generate</button>
+
+    <p class="heading" id="type-heading">QR type</p>
+    <div class="choices" id="types" role="group" aria-labelledby="type-heading">
+      <button type="button" data-type="link" aria-pressed="true">Link</button>
+      <button type="button" data-type="wifi" aria-pressed="false">Wi-Fi</button>
+      <button type="button" data-type="email" aria-pressed="false">Email</button>
+      <button type="button" data-type="phone" aria-pressed="false">Phone</button>
+      <button type="button" data-type="sms" aria-pressed="false">SMS</button>
+      <button type="button" data-type="contact" aria-pressed="false">Contact</button>
     </div>
+
+    <div class="fields" data-type="link">
+      <label for="link">Your link</label>
+      <input class="input" id="link" type="text" inputmode="url" placeholder="example.com/page"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+    </div>
+
+    <div class="fields" data-type="wifi" hidden>
+      <label for="wifi-ssid">Network name</label>
+      <input class="input" id="wifi-ssid" type="text" placeholder="Home Wi-Fi" autocomplete="off" spellcheck="false">
+      <div class="pair">
+        <div>
+          <label for="wifi-pass">Password</label>
+          <input class="input" id="wifi-pass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="wifi-security">Security</label>
+          <select class="input" id="wifi-security">
+            <option value="WPA">WPA / WPA2 / WPA3</option>
+            <option value="WEP">WEP (old)</option>
+            <option value="nopass">None (open network)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="fields" data-type="email" hidden>
+      <label for="email-to">Send to</label>
+      <input class="input" id="email-to" type="email" inputmode="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
+      <label for="email-subject">Subject (optional)</label>
+      <input class="input" id="email-subject" type="text">
+      <label for="email-body">Message (optional)</label>
+      <textarea class="input" id="email-body" rows="3"></textarea>
+    </div>
+
+    <div class="fields" data-type="phone" hidden>
+      <label for="phone-number">Phone number</label>
+      <input class="input" id="phone-number" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="off">
+    </div>
+
+    <div class="fields" data-type="sms" hidden>
+      <label for="sms-number">Phone number</label>
+      <input class="input" id="sms-number" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="off">
+      <label for="sms-text">Message</label>
+      <textarea class="input" id="sms-text" rows="3"></textarea>
+    </div>
+
+    <div class="fields" data-type="contact" hidden>
+      <div class="pair">
+        <div><label for="vc-first">First name</label><input class="input" id="vc-first" type="text" autocomplete="off"></div>
+        <div><label for="vc-last">Last name</label><input class="input" id="vc-last" type="text" autocomplete="off"></div>
+      </div>
+      <div class="pair">
+        <div><label for="vc-phone">Phone</label><input class="input" id="vc-phone" type="tel" inputmode="tel" autocomplete="off"></div>
+        <div><label for="vc-email">Email</label><input class="input" id="vc-email" type="email" inputmode="email" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="pair">
+        <div><label for="vc-org">Company (optional)</label><input class="input" id="vc-org" type="text" autocomplete="off"></div>
+        <div><label for="vc-url">Website (optional)</label><input class="input" id="vc-url" type="text" inputmode="url" autocomplete="off" spellcheck="false"></div>
+      </div>
+    </div>
+
+    <button class="primary" id="generate">Generate</button>
     <p class="note" id="message" role="status"></p>
   </form>
 
-  <div id="code"></div>
+  <div id="output">
+    <div id="code"></div>
+    <div id="actions">
+      <button type="button" class="primary" id="png" disabled>Download PNG</button>
+      <button type="button" id="svg" disabled>Download SVG</button>
+      <button type="button" id="pdf" disabled>Download PDF</button>
+      <button type="button" id="copy" disabled>Copy image</button>
+    </div>
+  </div>
 
   <section id="style" aria-label="Style">
     <div class="group" role="group" aria-labelledby="color-heading">
       <p class="heading" id="color-heading">QR color</p>
       <div class="row">
-        <button type="button" class="swatch" data-color="#000000" aria-label="Black"></button>
-        <button type="button" class="swatch" data-color="#1746c7" aria-label="Blue"></button>
-        <button type="button" class="swatch" data-color="#0b6b3a" aria-label="Green"></button>
-        <button type="button" class="swatch" data-color="#b3162b" aria-label="Red"></button>
-        <button type="button" class="swatch" data-color="#6b21a8" aria-label="Purple"></button>
+        <button type="button" class="swatch" data-colors="#000000" aria-label="Black"></button>
+        <button type="button" class="swatch" data-colors="#1746c7" aria-label="Blue"></button>
+        <button type="button" class="swatch" data-colors="#0b6b3a" aria-label="Green"></button>
+        <button type="button" class="swatch" data-colors="#b3162b" aria-label="Red"></button>
+        <button type="button" class="swatch" data-colors="#6b21a8" aria-label="Purple"></button>
         <label class="custom"><input type="color" id="color" value="#000000">Any color</label>
       </div>
+      <p class="subheading">Gradient (multicolor)</p>
+      <div class="row">
+        <button type="button" class="swatch" data-colors="#1746c7,#0b6b3a" aria-label="Ocean gradient"></button>
+        <button type="button" class="swatch" data-colors="#b3162b,#6b21a8" aria-label="Sunset gradient"></button>
+        <button type="button" class="swatch" data-colors="#6b21a8,#c2185b" aria-label="Berry gradient"></button>
+        <button type="button" class="swatch" data-colors="#b3162b,#6b21a8,#1746c7,#0b6b3a" aria-label="Rainbow gradient"></button>
+      </div>
       <p class="note error" id="color-note" role="status" hidden>This color is too light for some phones to scan. Pick a darker one.</p>
+    </div>
+
+    <div class="group" role="group" aria-labelledby="size-heading">
+      <p class="heading" id="size-heading">Size</p>
+      <div class="sizes">
+        <button type="button" data-size="small" aria-pressed="false">Small</button>
+        <button type="button" data-size="medium" aria-pressed="true">Medium</button>
+        <button type="button" data-size="large" aria-pressed="false">Large</button>
+      </div>
+      <p class="note" id="size-note"></p>
     </div>
 
     <div class="group" role="group" aria-labelledby="logo-heading">
@@ -216,20 +379,46 @@
       <p class="note error" id="logo-note" role="status" hidden>Couldn't open that file. Use a PNG, JPG or SVG image.</p>
     </div>
   </section>
-
-  <div id="actions">
-    <button type="button" class="primary" id="png" disabled>Download PNG</button>
-    <button type="button" id="svg" disabled>Download SVG</button>
-    <button type="button" id="pdf" disabled>Download PDF</button>
-    <button type="button" id="copy" disabled>Copy image</button>
-  </div>
 </main>
+
+<dialog id="help" aria-labelledby="help-title">
+  <div class="dialog-head">
+    <h2 id="help-title">How to use</h2>
+    <button type="button" id="help-close">Close</button>
+  </div>
+  <dl class="help-list">
+    <dt>Link</dt><dd>Type a website address. We check that the website exists, then make the code.</dd>
+    <dt>Wi-Fi</dt><dd>Network name, password and security. Scanning joins the Wi-Fi without typing.</dd>
+    <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email.</dd>
+    <dt>Phone</dt><dd>A phone number. Scanning offers to call it.</dd>
+    <dt>SMS</dt><dd>A number and a message. Scanning opens a ready-to-send text.</dd>
+    <dt>Contact</dt><dd>Name, phone, email and more. Scanning saves the contact to the phone.</dd>
+    <dt>Color</dt><dd>One solid color or a multicolor gradient. Dark colors scan best.</dd>
+    <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
+    <dt>Logo</dt><dd>Puts your logo in the middle. The code adds extra error correction so it still scans.</dd>
+    <dt>PNG</dt><dd>An image for websites, chats and slides.</dd>
+    <dt>SVG</dt><dd>Stays sharp at any size; for designers and large prints.</dd>
+    <dt>PDF</dt><dd>An A4 page ready to print.</dd>
+    <dt>Copy</dt><dd>Copies the image so you can paste it anywhere.</dd>
+    <dt>Light / Dark</dt><dd>Changes how this page looks. Your QR code stays on white so it scans.</dd>
+    <dt id="help-history" hidden>My history</dt><dd id="help-history-text" hidden>Your saved links. Shows on your own computer only, never on the public site.</dd>
+  </dl>
+  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links are saved to the site's private history; Wi-Fi, email, phone, SMS and contact details and logos never leave your device.</p>
+</dialog>
 
 <script src="qrcode.js"></script>
 <script>
   const QUIET_ZONE = 4; // blank modules around the code; scanners need them
   const LOGO_SHARE = 0.24; // how much of the code's width a logo may cover and still scan
-  const HINT = "Enter a link and press Generate. The code never expires. Links are kept in this site's private history; logos stay on your device.";
+  const SIZES = {
+    small: { px: 512, cm: 6, preview: "62%", use: "for screens and small labels" },
+    medium: { px: 1024, cm: 12, preview: "81%", use: "good for most uses" },
+    large: { px: 2048, cm: 18, preview: "100%", use: "for posters and big prints" },
+  };
+  const HINTS = {
+    link: "Enter a link and press Generate. The code never expires. Links are kept in this site's private history; logos stay on your device.",
+    other: "Fill in the details and press Generate. These details stay on your device and are never saved.",
+  };
 
   // Database (Supabase). The publishable key is meant to be public: the database only
   // lets this page add links, never read, change or delete them. See supabase/setup.sql.
@@ -241,11 +430,17 @@
 
   const $ = (id) => document.getElementById(id);
   const input = $("link");
+  const generate = $("generate");
   const swatches = [...document.querySelectorAll(".swatch")];
 
-  let url = null; // the link the person last generated
+  let type = "link"; // which kind of QR code the form makes
+  let content = null; // { text, summary, name } the person last generated
   let qr = null; // the code on screen
   let logo = null; // { canvas, dataURL }
+  let colors = ["#000000"]; // one color, or the stops of a gradient
+  let size = "medium";
+
+  // ---- What goes in the code ----
 
   // Returns the full address to encode, or null if the text isn't a link a phone can open.
   function parseLink(text) {
@@ -265,6 +460,81 @@
     }
   }
 
+  const EMAIL = /^[^\s@?#&]+@[^\s@?#&]+\.[a-z]{2,}$/i;
+  const PHONE = /^\+?\d{6,15}$/;
+  const value = (id) => $(id).value.trim();
+  const cleanPhone = (id) => value(id).replace(/[\s().-]/g, "");
+  function fail(id, text) { throw { id, text }; }
+  function phoneFrom(id) {
+    const number = cleanPhone(id);
+    if (!number) fail(id, "Enter a phone number first.");
+    if (!PHONE.test(number)) fail(id, "This phone number has a mistake. Please enter it again, for example +91 98765 43210.");
+    return number;
+  }
+
+  // Each builder reads its fields and returns what to encode, or throws { id, text } for a mistake.
+  const BUILDERS = {
+    link() {
+      if (!value("link")) fail("link", "Enter a link first, such as example.com/page.");
+      const link = parseLink(input.value);
+      if (!link) fail("link", "This link has a mistake. Please enter the link again, for example example.com/page.");
+      const host = new URL(link).hostname.replace(/[^a-z0-9.-]/gi, "");
+      return { text: link, summary: `Opens ${link}`, name: `qr-${host || "link"}` };
+    },
+    wifi() {
+      const ssid = $("wifi-ssid").value;
+      const password = $("wifi-pass").value;
+      const security = $("wifi-security").value;
+      if (!ssid.trim()) fail("wifi-ssid", "Enter the Wi-Fi network name.");
+      if (security === "WPA" && (password.length < 8 || password.length > 63))
+        fail("wifi-pass", "Wi-Fi passwords are 8 to 63 characters. Please enter the password again.");
+      if (security === "WEP" && !password) fail("wifi-pass", "Enter the Wi-Fi password.");
+      const escape = (s) => s.replace(/([\\;,:"])/g, "\\$1");
+      const pass = security === "nopass" ? "" : `P:${escape(password)};`;
+      return { text: `WIFI:T:${security};S:${escape(ssid)};${pass};`, summary: `Joins the Wi-Fi network "${ssid}"`, name: "qr-wifi" };
+    },
+    email() {
+      const to = value("email-to");
+      if (!to) fail("email-to", "Enter an email address first.");
+      if (!EMAIL.test(to)) fail("email-to", "This email address has a mistake. Please enter it again, for example name@example.com.");
+      const query = [["subject", value("email-subject")], ["body", $("email-body").value.trim()]]
+        .filter(([, text]) => text).map(([key, text]) => `${key}=${encodeURIComponent(text)}`).join("&");
+      return { text: `mailto:${to}${query && "?" + query}`, summary: `Writes an email to ${to}`, name: "qr-email" };
+    },
+    phone() {
+      const number = phoneFrom("phone-number");
+      return { text: `tel:${number}`, summary: `Calls ${number}`, name: "qr-phone" };
+    },
+    sms() {
+      const number = phoneFrom("sms-number");
+      return { text: `SMSTO:${number}:${$("sms-text").value.trim()}`, summary: `Texts ${number}`, name: "qr-sms" };
+    },
+    contact() {
+      const first = value("vc-first");
+      const last = value("vc-last");
+      if (!first && !last) fail("vc-first", "Enter the contact's name.");
+      const phone = cleanPhone("vc-phone");
+      const email = value("vc-email");
+      if (!phone && !email) fail("vc-phone", "Enter a phone number or an email address for the contact.");
+      if (phone && !PHONE.test(phone)) fail("vc-phone", "This phone number has a mistake. Please enter it again, for example +91 98765 43210.");
+      if (email && !EMAIL.test(email)) fail("vc-email", "This email address has a mistake. Please enter it again.");
+      let website = "";
+      if (value("vc-url")) {
+        website = parseLink(value("vc-url"));
+        if (!website || !/^https?:/.test(website)) fail("vc-url", "This website has a mistake. Please enter it again, for example example.com.");
+      }
+      const escape = (s) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+      const fullName = [first, last].filter(Boolean).join(" ");
+      const lines = ["BEGIN:VCARD", "VERSION:3.0", `N:${escape(last)};${escape(first)};;;`, `FN:${escape(fullName)}`];
+      if (value("vc-org")) lines.push(`ORG:${escape(value("vc-org"))}`);
+      if (phone) lines.push(`TEL;TYPE=CELL:${phone}`);
+      if (email) lines.push(`EMAIL:${email}`);
+      if (website) lines.push(`URL:${website}`);
+      lines.push("END:VCARD");
+      return { text: lines.join("\r\n"), summary: `Saves the contact ${fullName}`, name: "qr-contact" };
+    },
+  };
+
   // ---- Drawing ----
 
   // Where the logo goes, in modules: a blank square in the middle with the logo fitted inside.
@@ -279,32 +549,44 @@
     return { start, side, x: start + (side - w) / 2, y: start + (side - h) / 2, w, h };
   }
 
-  function toSVG({ size, isDark }) {
+  // Gradients run from the code's top-left corner to its bottom-right, the same in every format.
+  const stopAt = (i) => (colors.length === 1 ? 0 : i / (colors.length - 1));
+
+  function toSVG({ size: modules, isDark }) {
     let path = "";
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
+    for (let y = 0; y < modules; y++) {
+      for (let x = 0; x < modules; x++) {
         if (!isDark(x, y)) continue;
         const start = x;
-        while (x + 1 < size && isDark(x + 1, y)) x++;
+        while (x + 1 < modules && isDark(x + 1, y)) x++;
         const width = x - start + 1;
         path += `M${start + QUIET_ZONE} ${y + QUIET_ZONE}h${width}v1h-${width}z`;
       }
     }
+    let fill = colors[0];
+    let defs = "";
+    if (colors.length > 1) {
+      const end = QUIET_ZONE + modules;
+      defs = `<defs><linearGradient id="qr-fill" gradientUnits="userSpaceOnUse" x1="${QUIET_ZONE}" y1="${QUIET_ZONE}" x2="${end}" y2="${end}">` +
+        colors.map((c, i) => `<stop offset="${stopAt(i)}" stop-color="${c}"/>`).join("") + "</linearGradient></defs>";
+      fill = "url(#qr-fill)";
+    }
     let picture = "";
     if (logo) {
-      const { start, side, x, y, w, h } = logoLayout(size);
+      const { start, side, x, y, w, h } = logoLayout(modules);
       picture = `<path fill="#fff" d="M${start} ${start}h${side}v${side}h-${side}z"/>` +
         `<image x="${x}" y="${y}" width="${w}" height="${h}" xlink:href="${logo.dataURL}"/>`;
     }
-    const full = size + QUIET_ZONE * 2;
+    const full = modules + QUIET_ZONE * 2;
+    const px = SIZES[size].px;
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-      `viewBox="0 0 ${full} ${full}" width="1024" height="1024" shape-rendering="crispEdges">` +
-      `<path fill="#fff" d="M0 0h${full}v${full}H0z"/><path fill="${$("color").value}" d="${path}"/>${picture}</svg>`;
+      `viewBox="0 0 ${full} ${full}" width="${px}" height="${px}" shape-rendering="crispEdges">${defs}` +
+      `<path fill="#fff" d="M0 0h${full}v${full}H0z"/><path fill="${fill}" d="${path}"/>${picture}</svg>`;
   }
 
-  function toPNG({ size, isDark }) {
-    const full = size + QUIET_ZONE * 2;
-    const scale = Math.ceil(1024 / full); // whole pixels per module keeps the edges sharp
+  function toPNG({ size: modules, isDark }) {
+    const full = modules + QUIET_ZONE * 2;
+    const scale = Math.ceil(SIZES[size].px / full); // whole pixels per module keeps the edges sharp
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = full * scale;
     const context = canvas.getContext("2d");
@@ -312,14 +594,21 @@
     context.scale(scale, scale);
     context.fillStyle = "#fff";
     context.fillRect(0, 0, full, full);
-    context.fillStyle = $("color").value;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
+    if (colors.length === 1) {
+      context.fillStyle = colors[0];
+    } else {
+      const end = QUIET_ZONE + modules;
+      const gradient = context.createLinearGradient(QUIET_ZONE, QUIET_ZONE, end, end);
+      colors.forEach((c, i) => gradient.addColorStop(stopAt(i), c));
+      context.fillStyle = gradient;
+    }
+    for (let y = 0; y < modules; y++) {
+      for (let x = 0; x < modules; x++) {
         if (isDark(x, y)) context.fillRect(x + QUIET_ZONE, y + QUIET_ZONE, 1, 1);
       }
     }
     if (logo) {
-      const { start, side, x, y, w, h } = logoLayout(size);
+      const { start, side, x, y, w, h } = logoLayout(modules);
       context.fillStyle = "#fff";
       context.fillRect(start, start, side, side);
       context.drawImage(logo.canvas, x, y, w, h);
@@ -327,24 +616,45 @@
     return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   }
 
-  // An A4 page with the code centered, 12 cm wide. Built by hand as a binary string.
-  function toPDF({ size, isDark }) {
-    const full = size + QUIET_ZONE * 2;
-    const width = 340;
+  const pdfRGB = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
+
+  // A PDF function that blends through the gradient's colors.
+  function pdfGradient() {
+    const pieces = colors.slice(1).map((c, i) =>
+      `<< /FunctionType 2 /Domain [0 1] /C0 [${pdfRGB(colors[i])}] /C1 [${pdfRGB(c)}] /N 1 >>`);
+    if (pieces.length === 1) return pieces[0];
+    const bounds = pieces.slice(1).map((_, i) => ((i + 1) / pieces.length).toFixed(4)).join(" ");
+    return `<< /FunctionType 3 /Domain [0 1] /Functions [${pieces.join(" ")}] /Bounds [${bounds}] ` +
+      `/Encode [${pieces.map(() => "0 1").join(" ")}] >>`;
+  }
+
+  // An A4 page with the code centered at the chosen width. Built by hand as a binary string.
+  function toPDF({ size: modules, isDark }) {
+    const full = modules + QUIET_ZONE * 2;
+    const width = Math.round(SIZES[size].cm * 72 / 2.54);
     const scale = width / full;
-    const rgb = [1, 3, 5].map((i) => (parseInt($("color").value.slice(i, i + 2), 16) / 255).toFixed(3));
-    // Flip the page so y runs downward, in modules, as it does in the other formats.
-    let drawing = `${scale} 0 0 ${-scale} ${(595 - width) / 2} ${(842 + width) / 2} cm\n${rgb.join(" ")} rg\n`;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        if (isDark(x, y)) drawing += `${x + QUIET_ZONE} ${y + QUIET_ZONE} 1 1 re\n`;
+    let squares = "";
+    for (let y = 0; y < modules; y++) {
+      for (let x = 0; x < modules; x++) {
+        if (isDark(x, y)) squares += `${x + QUIET_ZONE} ${y + QUIET_ZONE} 1 1 re\n`;
       }
     }
-    drawing += "f\n";
+    // Flip the page so y runs downward, in modules, as it does in the other formats.
+    let drawing = `${scale.toFixed(5)} 0 0 ${(-scale).toFixed(5)} ${(595 - width) / 2} ${(842 + width) / 2} cm\n`;
+    let shading = "";
+    if (colors.length === 1) {
+      drawing += `${pdfRGB(colors[0])} rg\n${squares}f\n`;
+    } else {
+      // Use the squares as a stencil and paint the gradient through it.
+      const end = QUIET_ZONE + modules;
+      drawing += `q\n${squares}W n\n/Sh0 sh\nQ\n`;
+      shading = `/Shading << /Sh0 << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [${QUIET_ZONE} ${QUIET_ZONE} ${end} ${end}] ` +
+        `/Function ${pdfGradient()} /Extend [true true] >> >>`;
+    }
 
     let picture = "";
     if (logo) {
-      const { start, side, x, y, w, h } = logoLayout(size);
+      const { start, side, x, y, w, h } = logoLayout(modules);
       drawing += `1 1 1 rg ${start} ${start} ${side} ${side} re f\n` +
         `${w.toFixed(4)} 0 0 ${(-h).toFixed(4)} ${x.toFixed(4)} ${(y + h).toFixed(4)} cm /Logo Do\n`;
       const flat = document.createElement("canvas"); // JPEG has no transparency
@@ -363,7 +673,7 @@
       "<< /Type /Catalog /Pages 2 0 R >>",
       "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R ` +
-        `/Resources << ${picture && "/XObject << /Logo 5 0 R >>"} >> >>`,
+        `/Resources << ${picture && "/XObject << /Logo 5 0 R >>"} ${shading} >> >>`,
       `<< /Length ${drawing.length} >>\nstream\n${drawing}\nendstream`,
     ];
     if (picture) objects.push(picture);
@@ -378,43 +688,63 @@
     return new Blob([Uint8Array.from(file, (c) => c.charCodeAt(0))], { type: "application/pdf" });
   }
 
-  function say(text, isError = false) {
+  // ---- Screen ----
+
+  function say(text, isError = false, fieldId = null) {
     $("message").textContent = text;
     $("message").classList.toggle("error", isError);
-    input.setAttribute("aria-invalid", isError);
+    for (const field of document.querySelectorAll("#form .input")) field.removeAttribute("aria-invalid");
+    if (isError && fieldId) $(fieldId).setAttribute("aria-invalid", "true");
   }
 
   function render() {
-    qr = url && encodeQR(url, { strongest: Boolean(logo) });
+    qr = content && encodeQR(content.text, { strongest: Boolean(logo) });
     for (const id of ["png", "svg", "pdf", "copy"]) $(id).disabled = !qr;
 
     if (!qr) {
       $("code").innerHTML = EMPTY_CODE;
-      if (!url) say(HINT);
-      else if (logo && encodeQR(url)) say("This link is too long to fit a logo. Shorten the link or remove the logo.", true);
-      else say("This link is too long for a QR code. Shorten it and try again.", true);
+      const what = type === "link" ? "This link is" : "These details are";
+      if (!content) say(HINTS[type === "link" ? "link" : "other"]);
+      else if (logo && encodeQR(content.text)) say(`${what} too long to fit a logo. Shorten them or remove the logo.`, true);
+      else say(`${what} too long for a QR code. Shorten them and try again.`, true);
       return;
     }
 
     $("code").innerHTML = toSVG(qr);
     $("code").firstChild.setAttribute("role", "img");
-    $("code").firstChild.setAttribute("aria-label", "QR code for your link");
+    $("code").firstChild.setAttribute("aria-label", `QR code: ${content.summary}`);
     // Phones read modules of about half a millimetre or larger reliably.
     const printWidth = Math.ceil((qr.size + QUIET_ZONE * 2) * 0.05);
-    const advice = printWidth > 4 ? `Long link: print this at least ${printWidth} cm wide. ` : "";
-    say(`${advice}Opens ${url}`);
+    const advice = printWidth > 4 ? `Dense code: print it at least ${printWidth} cm wide. ` : "";
+    say(`${advice}${content.summary}`);
   }
 
-  // ---- Link ----
+  function setType(next) {
+    type = next;
+    for (const button of $("types").children) button.setAttribute("aria-pressed", button.dataset.type === type);
+    for (const panel of document.querySelectorAll(".fields")) panel.hidden = panel.dataset.type !== type;
+    content = null;
+    render();
+  }
+  for (const button of $("types").children) {
+    button.addEventListener("click", () => {
+      setType(button.dataset.type);
+      document.querySelector(`.fields[data-type="${type}"] .input`).focus();
+    });
+  }
+  $("wifi-security").addEventListener("change", () => ($("wifi-pass").disabled = $("wifi-security").value === "nopass"));
+
+  // ---- Link checks and history ----
 
   // Adds the link to the history. The code works the same whether or not this succeeds.
+  // Only links are saved: Wi-Fi passwords, contacts and messages never leave the device.
   function saveToHistory() {
     if (!DATABASE_URL || !DATABASE_KEY) return;
     fetch(`${DATABASE_URL}/rest/v1/qr_links`, {
       method: "POST",
       keepalive: true,
       headers: { apikey: DATABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ url, color: $("color").value, has_logo: Boolean(logo) }),
+      body: JSON.stringify({ url: content.text, color: colors[0], has_logo: Boolean(logo) }),
     }).catch(() => {});
   }
 
@@ -434,47 +764,47 @@
     }
   }
 
-  const generate = $("form").querySelector("button");
-
   $("form").addEventListener("submit", async (event) => {
     event.preventDefault();
-    const typed = input.value;
-    const candidate = parseLink(typed);
-    url = null;
+    content = null;
     render();
 
-    if (!candidate) {
-      say(typed.trim()
-        ? "This link has a mistake. Please enter the link again, for example example.com/page."
-        : "Enter a link first, such as example.com/page.", true);
-      input.focus();
+    let next;
+    try {
+      next = BUILDERS[type]();
+    } catch (problem) {
+      if (!problem.id) throw problem;
+      say(problem.text, true, problem.id);
+      $(problem.id).focus();
       return;
     }
 
-    say("Checking the link…");
-    generate.disabled = true;
-    const works = await linkWorks(candidate);
-    generate.disabled = false;
-    if (input.value !== typed) return; // the person changed the link while it was checked
-
-    if (!works) {
-      say("We couldn't find this website. Please check the link and enter it again.", true);
-      input.focus();
-      return;
+    if (type === "link") {
+      const typed = input.value;
+      say("Checking the link…");
+      generate.disabled = true;
+      const works = await linkWorks(next.text);
+      generate.disabled = false;
+      if (input.value !== typed || type !== "link") return; // the person changed something meanwhile
+      if (!works) {
+        say("We couldn't find this website. Please check the link and enter it again.", true, "link");
+        input.focus();
+        return;
+      }
     }
 
-    url = candidate;
+    content = next;
     render();
-    if (qr) saveToHistory();
+    if (qr && type === "link") saveToHistory();
     if (qr && matchMedia("(pointer: coarse)").matches) {
-      input.blur(); // closes the on-screen keyboard so the code is visible
-      $("code").scrollIntoView({ block: "nearest" });
+      document.activeElement.blur(); // closes the on-screen keyboard so the code is visible
+      $("output").scrollIntoView({ block: "nearest" });
     }
   });
 
-  // Clear the old code as soon as the link changes, so it can't be mistaken for the new one.
-  input.addEventListener("input", () => {
-    url = null;
+  // Clear the old code as soon as anything changes, so it can't be mistaken for the new one.
+  $("form").addEventListener("input", () => {
+    content = null;
     render();
   });
 
@@ -489,18 +819,34 @@
     return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
   }
 
-  function setColor(color) {
-    $("color").value = color;
-    swatches.forEach((swatch) => swatch.setAttribute("aria-pressed", swatch.dataset.color === color));
-    $("color-note").hidden = contrastWithWhite(color) >= 3;
+  function setColors(next) {
+    colors = next.map((c) => c.toLowerCase());
+    $("color").value = colors[0];
+    const key = colors.join(",");
+    swatches.forEach((swatch) => swatch.setAttribute("aria-pressed", swatch.dataset.colors === key));
+    $("color-note").hidden = colors.every((c) => contrastWithWhite(c) >= 3);
     if (qr) render();
   }
 
   for (const swatch of swatches) {
-    swatch.style.background = swatch.dataset.color;
-    swatch.addEventListener("click", () => setColor(swatch.dataset.color));
+    const stops = swatch.dataset.colors.split(",");
+    swatch.style.background = stops.length > 1 ? `linear-gradient(135deg, ${stops.join(", ")})` : stops[0];
+    swatch.addEventListener("click", () => setColors(stops));
   }
-  $("color").addEventListener("input", () => setColor($("color").value));
+  $("color").addEventListener("input", () => setColors([$("color").value]));
+
+  // ---- Size ----
+
+  function setSize(next) {
+    size = next;
+    const { px, cm, preview, use } = SIZES[size];
+    for (const button of document.querySelectorAll("[data-size]")) button.setAttribute("aria-pressed", button.dataset.size === size);
+    const name = size[0].toUpperCase() + size.slice(1);
+    $("size-note").textContent = `${name}: PNG about ${px} px, PDF ${cm} cm wide, ${use}. SVG stays sharp at any size.`;
+    $("code").style.setProperty("--preview", preview);
+    if (qr) render();
+  }
+  for (const button of document.querySelectorAll("[data-size]")) button.addEventListener("click", () => setSize(button.dataset.size));
 
   // ---- Logo ----
 
@@ -531,7 +877,7 @@
     if (logo) $("logo-preview").src = logo.dataURL;
     $("logo-add").textContent = logo ? "Change logo" : "Add logo";
     $("logo-note").hidden = true;
-    if (url) render();
+    if (content) render();
   }
 
   $("logo-add").addEventListener("click", () => $("logo-file").click());
@@ -553,10 +899,9 @@
   // ---- Download and copy ----
 
   function download(blob, extension) {
-    const { hostname } = new URL(url);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `qr-${hostname.replace(/[^a-z0-9.-]/gi, "") || "code"}.${extension}`;
+    link.download = `${content.name}-${size}.${extension}`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
@@ -575,17 +920,46 @@
   });
   $("copy").hidden = !(navigator.clipboard && window.ClipboardItem);
 
+  // ---- Light / dark ----
+
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const currentTheme = () => document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
+  function showTheme() {
+    $("theme").innerHTML = currentTheme() === "dark"
+      ? '<span aria-hidden="true">☀</span> Light mode'
+      : '<span aria-hidden="true">☾</span> Dark mode';
+  }
+  $("theme").addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("qr-theme", next); } catch {}
+    showTheme();
+  });
+  systemDark.addEventListener("change", showTheme);
+
+  // ---- Help ----
+
+  $("help-open").addEventListener("click", () => $("help").showModal());
+  $("help-close").addEventListener("click", () => $("help").close());
+  $("help").addEventListener("click", (event) => {
+    if (event.target === $("help")) $("help").close(); // a click on the dimmed background
+  });
+
   // The History button shows only on the owner's computer: there, a small marker file sits in
   // the private My-QR-History folder next to this one. Copies downloaded by others don't have it.
   if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) {
     const marker = document.createElement("script");
     marker.src = "../My-QR-History/owner.js";
-    marker.onload = () => ($("history-link").hidden = false);
+    marker.onload = () => {
+      for (const id of ["history-link", "help-history", "help-history-text"]) $(id).hidden = false;
+    };
     document.head.append(marker);
   }
 
-  setColor($("color").value);
-  render();
+  showTheme();
+  setColors(colors);
+  setSize(size);
+  setType(type);
 </script>
 </body>
 </html>
