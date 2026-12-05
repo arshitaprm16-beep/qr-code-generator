@@ -575,9 +575,14 @@
   });
   $("copy").hidden = !(navigator.clipboard && window.ClipboardItem);
 
-  // The History button shows only when the site is opened from the owner's own computer.
-  // The history page itself is kept on that computer and is not part of the public website.
-  $("history-link").hidden = !(location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname));
+  // The History button shows only on the owner's computer: there, a small marker file sits in
+  // the private My-QR-History folder next to this one. Copies downloaded by others don't have it.
+  if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const marker = document.createElement("script");
+    marker.src = "../My-QR-History/owner.js";
+    marker.onload = () => ($("history-link").hidden = false);
+    document.head.append(marker);
+  }
 
   setColor($("color").value);
   render();
