@@ -168,6 +168,21 @@ window.HINDI = {
   "QR Generator · Free QR codes for links, Wi-Fi, UPI, WhatsApp and more ·": "QR जनरेटर · लिंक, वाई-फ़ाई, UPI, WhatsApp और बहुत कुछ के लिए मुफ़्त QR कोड ·",
 
   // Hints and messages
+  "More types ▾": "और प्रकार ▾",
+  "Fewer types ▴": "कम प्रकार ▴",
+  "More types": "और प्रकार",
+  "Shows Email, Phone, SMS, Location, Social and Event. Press it again to hide them.": "ईमेल, फ़ोन, SMS, लोकेशन, सोशल और इवेंट दिखाता है। छिपाने के लिए फिर दबाएँ।",
+  "Places in India only. Press Generate to check that the place is real. Scanning opens it in Google Maps. You can also enter coordinates, such as 28.6129, 77.2295.":
+    "सिर्फ़ भारत की जगहें। जगह असली है यह जाँचने के लिए \"QR कोड बनाएँ\" दबाएँ। स्कैन करने पर यह Google Maps में खुलती है। आप निर्देशांक भी डाल सकते हैं, जैसे 28.6129, 77.2295।",
+  "A place, address, coordinates or Google Maps link in India. When you press Generate, we check on OpenStreetMap that the place is real and in India. Scanning opens it in Google Maps.":
+    "भारत की कोई जगह, पता, निर्देशांक या Google Maps लिंक। \"QR कोड बनाएँ\" दबाने पर हम OpenStreetMap पर जाँचते हैं कि जगह असली है और भारत में है। स्कैन करने पर यह Google Maps में खुलती है।",
+  "Enter a place in India, then press Generate to check it and make the code. The place is looked up on OpenStreetMap; nothing is saved.":
+    "भारत की कोई जगह डालें, फिर जाँच और कोड के लिए \"QR कोड बनाएँ\" दबाएँ। जगह OpenStreetMap पर खोजी जाती है; कुछ भी सेव नहीं होता।",
+  "We couldn't find this place in India. Check the spelling, or add the city and state, such as India Gate, New Delhi.":
+    "यह जगह भारत में नहीं मिली। स्पेलिंग जाँचें, या शहर और राज्य जोड़ें, जैसे India Gate, New Delhi।",
+  "These coordinates are outside India. Please enter a place in India.": "ये निर्देशांक भारत से बाहर हैं। कृपया भारत की कोई जगह डालें।",
+  "This Google Maps link points outside India. Please enter a place in India.": "यह Google Maps लिंक भारत से बाहर की जगह दिखाता है। कृपया भारत की कोई जगह डालें।",
+  "We couldn't check this place right now. Please check your internet connection and try again.": "अभी यह जगह जाँची नहीं जा सकी। कृपया इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।",
   "Enter a link. The code appears as you type and never expires. Links you generate or download are kept in this site's private history; logos stay on your device.":
     "लिंक डालें। टाइप करते ही कोड दिखता है और कभी खत्म नहीं होता। आप जो लिंक बनाते या डाउनलोड करते हैं वे साइट की निजी हिस्ट्री में रहते हैं; लोगो आपके डिवाइस पर ही रहते हैं।",
   "Fill in the details. The code appears as you type. These details stay on your device and are never saved; only documents you upload are stored online, for 30 days.":

@@ -148,6 +148,7 @@
   .choices button { padding: 0 6px; }
   @media (max-width: 560px) { .choices { grid-template-columns: repeat(3, 1fr); } }
   .choices button { min-height: 42px; font-size: 15px; }
+  .choices .more { border-style: dashed; color: var(--muted); font-weight: 600; }
   .choices button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
 
   .sizes { display: inline-grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -353,15 +354,16 @@
     <div class="choices" id="types" role="group" aria-labelledby="type-heading">
       <button type="button" data-type="link" aria-pressed="true">Link</button>
       <button type="button" data-type="wifi" aria-pressed="false">Wi-Fi</button>
-      <button type="button" data-type="email" aria-pressed="false">Email</button>
-      <button type="button" data-type="phone" aria-pressed="false">Phone</button>
-      <button type="button" data-type="sms" aria-pressed="false">SMS</button>
-      <button type="button" data-type="contact" aria-pressed="false">Contact</button>
       <button type="button" data-type="upi" aria-pressed="false">UPI pay</button>
       <button type="button" data-type="whatsapp" aria-pressed="false">WhatsApp</button>
-      <button type="button" data-type="location" aria-pressed="false">Location</button>
-      <button type="button" data-type="social" aria-pressed="false">Social</button>
-      <button type="button" data-type="event" aria-pressed="false">Event</button>
+      <button type="button" data-type="contact" aria-pressed="false">Contact</button>
+      <button type="button" class="extra" data-type="email" aria-pressed="false" hidden>Email</button>
+      <button type="button" class="extra" data-type="phone" aria-pressed="false" hidden>Phone</button>
+      <button type="button" class="extra" data-type="sms" aria-pressed="false" hidden>SMS</button>
+      <button type="button" class="extra" data-type="location" aria-pressed="false" hidden>Location</button>
+      <button type="button" class="extra" data-type="social" aria-pressed="false" hidden>Social</button>
+      <button type="button" class="extra" data-type="event" aria-pressed="false" hidden>Event</button>
+      <button type="button" id="more-types" class="more" aria-expanded="false">More types ▾</button>
     </div>
 
     <p class="step"><span class="num">2</span><span id="title">Enter your link</span></p>
@@ -460,7 +462,7 @@
     <div class="fields" data-type="location" hidden>
       <label for="loc-place">Place, address or Google Maps link</label>
       <input class="input" id="loc-place" type="text" placeholder="India Gate, New Delhi" autocomplete="off">
-      <p class="note">Scanning opens the place in Google Maps. You can also enter coordinates, such as 28.6129, 77.2295.</p>
+      <p class="note">Places in India only. Press Generate to check that the place is real. Scanning opens it in Google Maps. You can also enter coordinates, such as 28.6129, 77.2295.</p>
     </div>
 
     <div class="fields" data-type="social" hidden>
@@ -607,9 +609,10 @@
     <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
     <dt>UPI pay</dt><dd>Your UPI ID and name, and an amount if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.</dd>
     <dt>WhatsApp</dt><dd>A WhatsApp number and a message. Scanning opens a chat with the message already typed.</dd>
-    <dt>Location</dt><dd>A place, address, coordinates or Google Maps link. Scanning opens it in Google Maps.</dd>
+    <dt>Location</dt><dd>A place, address, coordinates or Google Maps link in India. When you press Generate, we check on OpenStreetMap that the place is real and in India. Scanning opens it in Google Maps.</dd>
     <dt>Social</dt><dd>An Instagram, YouTube, Facebook, X, LinkedIn or Telegram username or profile link. Scanning opens the profile.</dd>
     <dt>Event</dt><dd>Event name, start, end and place. Scanning offers to add it to the phone's calendar.</dd>
+    <dt>More types</dt><dd>Shows Email, Phone, SMS, Location, Social and Event. Press it again to hide them.</dd>
     <dt>Live preview</dt><dd>The code appears by itself a moment after you stop typing. Press Generate to see any mistakes.</dd>
     <dt>Color</dt><dd>11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.</dd>
     <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
@@ -639,6 +642,7 @@
   };
   const HINTS = {
     link: "Enter a link. The code appears as you type and never expires. Links you generate or download are kept in this site's private history; logos stay on your device.",
+    location: "Enter a place in India, then press Generate to check it and make the code. The place is looked up on OpenStreetMap; nothing is saved.",
     other: "Fill in the details. The code appears as you type. These details stay on your device and are never saved; only documents you upload are stored online, for 30 days.",
   };
 
@@ -868,21 +872,42 @@
       const text = $("wa-text").value.trim();
       return { text: `https://wa.me/${number}${text ? "?text=" + encodeURIComponent(text) : ""}`, summary: `Opens a WhatsApp chat with +${number}`, name: "qr-whatsapp" };
     },
-    location() {
+    // Places must be real and in India. They are looked up in OpenStreetMap only when Generate is
+    // pressed (its rules don't allow a lookup on every key press), so the live preview waits for it.
+    async location(manual) {
       const place = value("loc-place");
       if (!place) fail("loc-place", "Enter a place, an address or a Google Maps link.");
+      const inIndia = "We couldn't find this place in India. Check the spelling, or add the city and state, such as India Gate, New Delhi.";
       const coords = place.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
-      let url;
+      const isMapsLink = /^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)/i.test(place);
+      let url, shown = place;
       if (coords) {
-        if (Math.abs(coords[1]) > 90 || Math.abs(coords[2]) > 180) fail("loc-place", "These coordinates are out of range. Please check them.");
-        url = `https://www.google.com/maps/search/?api=1&query=${coords[1]},${coords[2]}`;
-      } else if (/^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)/i.test(place)) {
+        const [lat, lon] = [Number(coords[1]), Number(coords[2])];
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) fail("loc-place", "These coordinates are out of range. Please check them.");
+        if (!insideIndiaBox(lat, lon)) fail("loc-place", "These coordinates are outside India. Please enter a place in India.");
+        if (!manual) fail("loc-place", "");
+        if ((await placeCountry(lat, lon)) !== "in") fail("loc-place", "These coordinates are outside India. Please enter a place in India.");
+        url = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+      } else if (isMapsLink) {
         url = parseLink(place);
         if (!url) fail("loc-place", "This Google Maps link has a mistake. Please copy it again.");
+        // Full links carry the map position (@28.61,77.22); short maps.app.goo.gl links can't be opened from here.
+        const at = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (at) {
+          if (!insideIndiaBox(+at[1], +at[2])) fail("loc-place", "This Google Maps link points outside India. Please enter a place in India.");
+          if (!manual) fail("loc-place", "");
+          if ((await placeCountry(+at[1], +at[2])) !== "in") fail("loc-place", "This Google Maps link points outside India. Please enter a place in India.");
+        }
+        shown = "the place";
       } else {
+        if (place.length < 3 || !/\p{L}/u.test(place)) fail("loc-place", inIndia);
+        if (!manual) fail("loc-place", "");
+        const found = await findPlace(place);
+        if (!found) fail("loc-place", inIndia);
+        shown = found;
         url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
       }
-      return { text: url, summary: `Shows ${place} on Google Maps`, name: "qr-location" };
+      return { text: url, summary: `Shows ${shown} on Google Maps`, name: "qr-location" };
     },
     async social() {
       const site = $("social-site").value;
@@ -1166,7 +1191,7 @@
     if (!qr) {
       $("code").innerHTML = EMPTY_CODE;
       const what = type === "link" ? "This link is" : "These details are";
-      if (!content) say(HINTS[type === "link" ? "link" : "other"]);
+      if (!content) say(HINTS[HINTS[type] ? type : "other"]);
       else if (logo && encodeQR(content.text)) say(`${what} too long to fit a logo. Shorten them or remove the logo.`, true);
       else say(`${what} too long for a QR code. Shorten them and try again.`, true);
       return;
@@ -1194,15 +1219,28 @@
     social: "Enter your social profile",
     event: "Enter event details",
   };
+  const typeButtons = document.querySelectorAll("#types [data-type]");
   function setType(next) {
     type = next;
     $("title").textContent = tr(TITLES[type]);
-    for (const button of $("types").children) button.setAttribute("aria-pressed", button.dataset.type === type);
+    for (const button of typeButtons) button.setAttribute("aria-pressed", button.dataset.type === type);
+    if (document.querySelector(`.extra[data-type="${type}"]`)) showMoreTypes(true); // a hidden type was chosen
     for (const panel of document.querySelectorAll(".fields")) panel.hidden = panel.dataset.type !== type;
     content = null;
     render();
   }
-  for (const button of $("types").children) {
+  // The five most used types show first; "More types" shows the rest when the person wants them.
+  function showMoreTypes(open) {
+    for (const button of document.querySelectorAll(".choices .extra")) button.hidden = !open;
+    $("more-types").setAttribute("aria-expanded", open);
+    $("more-types").textContent = tr(open ? "Fewer types ▴" : "More types ▾");
+  }
+  $("more-types").addEventListener("click", () => {
+    const open = $("more-types").getAttribute("aria-expanded") !== "true";
+    if (!open && document.querySelector(`.extra[data-type="${type}"]`)) setType("link"); // don't hide the chosen type
+    showMoreTypes(open);
+  });
+  for (const button of typeButtons) {
     button.addEventListener("click", () => {
       setType(button.dataset.type);
       document.querySelector(`.fields[data-type="${type}"] .input`).focus();
@@ -1229,6 +1267,29 @@
   // Checks that the website answers, which catches mistyped and made-up addresses.
   // A secure page can't open http links, so for those we check that the website's name exists
   // in the internet's address book (DNS) instead. Other kinds, such as mailto:, are let through.
+  // ---- Place checks (OpenStreetMap) ----
+  // A quick box around India, then OpenStreetMap says which country a point is in, or finds a
+  // place by name among places in India. Answers are remembered so nothing is asked twice.
+  const insideIndiaBox = (lat, lon) => lat >= 6 && lat <= 37.2 && lon >= 68 && lon <= 97.5;
+  const placeAnswers = new Map();
+  async function askMap(path) {
+    if (placeAnswers.has(path)) return placeAnswers.get(path);
+    const reply = await fetch(`https://nominatim.openstreetmap.org/${path}&format=jsonv2&accept-language=en`)
+      .catch(() => null);
+    if (!reply || !reply.ok) fail("loc-place", "We couldn't check this place right now. Please check your internet connection and try again.");
+    const answer = await reply.json();
+    placeAnswers.set(path, answer);
+    return answer;
+  }
+  async function placeCountry(lat, lon) {
+    const answer = await askMap(`reverse?lat=${lat}&lon=${lon}&zoom=3`);
+    return answer.address ? answer.address.country_code : null;
+  }
+  async function findPlace(place) {
+    const [found] = await askMap(`search?q=${encodeURIComponent(place)}&countrycodes=in&limit=1`);
+    return found ? found.display_name.split(", ").slice(0, 3).join(", ") : null;
+  }
+
   async function linkWorks(link) {
     if (link.startsWith("http://")) {
       const host = new URL(link).hostname;
@@ -1266,7 +1327,7 @@
     if (manual) generate.disabled = true;
     let next;
     try {
-      next = await BUILDERS[type]();
+      next = await BUILDERS[type](manual);
     } catch (problem) {
       if (!problem.id) {
         if (!outOfDate()) say("Something went wrong. Please try again.", true);
@@ -1575,7 +1636,7 @@
     return text;
   }
   const englishText = new WeakMap();
-  const WRITTEN_BY_PAGE = "script, style, #code, #message, #title, #size-note, #theme, #lang, #logo-add, #copy, .file-name";
+  const WRITTEN_BY_PAGE = "script, style, #code, #message, #title, #size-note, #theme, #lang, #logo-add, #copy, #more-types, .file-name";
   function translatePage() {
     document.documentElement.lang = lang;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1591,6 +1652,7 @@
     $("title").textContent = tr(TITLES[type]);
     $("logo-add").textContent = tr(logo ? "Change logo" : "Add logo");
     $("copy").textContent = tr("Copy image");
+    showMoreTypes($("more-types").getAttribute("aria-expanded") === "true");
     showTheme();
     setSize(size);
     render();
