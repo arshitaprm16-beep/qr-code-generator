@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | QR Generator</title>
+<meta name="description" content="What QR Generator stores, for how long, and what never leaves your device.">
+<link rel="canonical" href="https://arshitaprm16-beep.github.io/qr-code-generator/privacy.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231565c0'/%3E%3Cg fill='%23fff'%3E%3Cpath d='M5 5h9v9H5zm2 2v5h5V7zM18 5h9v9h-9zm2 2v5h5V7zM5 18h9v9H5zm2 2v5h5v-5z'/%3E%3Cpath d='M9 9h1v1H9zM22 9h1v1h-1zM9 22h1v1H9zM18 18h3v3h-3zM24 18h3v3h-3zM21 21h3v3h-3zM18 24h3v3h-3zM24 24h3v3h-3z'/%3E%3C/g%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem("qr-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<style>
+  :root { color-scheme: light; --page: #f4f7fb; --card: #fff; --ink: #10233f; --muted: #5a6b85; --soft: #e3e9f2; --action: #1565c0; }
+  :root[data-theme="dark"] { color-scheme: dark; --page: #0d1524; --card: #152034; --ink: #eaf1fb; --muted: #a9bad3; --soft: #24324b; --action: #8fb3ff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; --page: #0d1524; --card: #152034; --ink: #eaf1fb; --muted: #a9bad3; --soft: #24324b; --action: #8fb3ff; }
+  }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.65 system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px clamp(16px, 4vw, 40px); background: var(--card); border-bottom: 1px solid var(--soft); }
+  header a { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 19px; font-weight: 700; text-decoration: none; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; background: #1565c0; display: grid; place-items: center; }
+  main { max-width: 760px; margin: 28px auto; padding: 24px clamp(18px, 4vw, 36px); background: var(--card); border: 1px solid var(--soft); border-radius: 14px; }
+  h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 4vw, 2.1rem); }
+  h2 { margin: 28px 0 8px; font-size: 1.2rem; }
+  .date { margin: 0; color: var(--muted); }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  a { color: var(--action); }
+  .back { display: inline-block; margin-top: 24px; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="#fff"><path d="M2 2h7v7H2zm2 2v3h3V4zM11 2h7v7h-7zm2 2v3h3V4zM2 11h7v7H2zm2 2v3h3v-3zM11 11h3v3h-3zM15 15h3v3h-3zM15 11h3v2h-3zM11 15h2v3h-2z"/></svg></span>QR Generator</a>
+</header>
+<main>
+  <h1>Privacy</h1>
+  <p class="date">Last updated 15 December 2026</p>
+  <p>QR Generator is a free website for making QR codes. It has no accounts and no ads. This page explains, in plain words, what it keeps and what it doesn't.</p>
+
+  <h2>What never leaves your device</h2>
+  <p>Wi-Fi names and passwords, email, phone, SMS, contact, UPI, WhatsApp, location, social and event details, and your logo. The QR code for these is made inside your own browser, and none of it is sent to us.</p>
+
+  <h2>What we keep</h2>
+  <ul>
+    <li><strong>Links (Link type only).</strong> When you press Generate or download a code for a website link, we save the link, the color you chose, whether it had a logo, and the time. This helps the site owner see how the site is used. It's private: visitors can't read it.</li>
+    <li><strong>Uploaded documents (Email type).</strong> A document you upload is stored online so the person you email can open it. Anyone who has its long random link can open it, so don't upload private documents. Every upload is <strong>deleted automatically after 30 days</strong>. Each browser can upload 5 documents a day, and the whole site has a daily limit, so the free service stays available.</li>
+    <li><strong>Visit count.</strong> Once per visit we record that a visit happened, with its time and nothing else. We don't save your name, IP address or device details.</li>
+  </ul>
+
+  <h2>Saved in your own browser</h2>
+  <p>Your light or dark choice, your language choice and how many documents you uploaded today. These stay in your browser, you can clear them at any time in your browser settings, and we can't read them.</p>
+
+  <h2>Outside services the site uses</h2>
+  <ul>
+    <li><strong>GitHub Pages</strong> hosts the website. Like any web host, GitHub may keep standard server logs.</li>
+    <li><strong>Supabase</strong> stores the saved links, the visit count and the uploaded documents. Like any web service, it keeps short-lived technical logs of requests.</li>
+    <li><strong>Google Public DNS</strong>: to check that an email address can receive mail, the site asks Google whether the part after the @ exists. Only that part is sent.</li>
+    <li><strong>The website you enter</strong>: to check that a link works, your browser visits it once, without sending any of your details.</li>
+  </ul>
+
+  <h2>No cookies, no tracking</h2>
+  <p>The site doesn't use cookies, analytics trackers or advertising.</p>
+
+  <h2>Questions</h2>
+  <p>The site's code is public on <a href="https://github.com/arshitaprm16-beep/qr-code-generator">GitHub</a>, where you can also contact the owner.</p>
+
+  <a class="back" href="./">← Back to QR Generator</a>
+</main>
+</body>
+</html>

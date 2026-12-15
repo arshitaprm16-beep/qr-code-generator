@@ -3,8 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QR Generator</title>
-<meta name="description" content="Make QR codes for links, Wi-Fi, email, phone, SMS and contacts, in your own colors, with your own logo.">
+<title>Free QR Code Generator – Link, Wi-Fi, UPI, WhatsApp | QR Generator</title>
+<meta name="description" content="Make free QR codes in seconds for links, Wi-Fi, UPI payments, WhatsApp, email, phone, SMS, contacts, locations and events. Your colors, gradients and logo. PNG, SVG and PDF. No sign-up, never expires.">
+<meta name="keywords" content="QR code generator, free QR code, UPI QR code, WhatsApp QR code, Wi-Fi QR code, QR code with logo">
+<link rel="canonical" href="https://arshitaprm16-beep.github.io/qr-code-generator/">
+<meta name="theme-color" content="#1565c0">
+<!-- How the link looks when shared on WhatsApp, Facebook, LinkedIn and X -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QR Generator">
+<meta property="og:title" content="Free QR Code Generator – Link, Wi-Fi, UPI, WhatsApp">
+<meta property="og:description" content="Make a free QR code in seconds. Your colors and logo, PNG, SVG and PDF. No sign-up, never expires.">
+<meta property="og:url" content="https://arshitaprm16-beep.github.io/qr-code-generator/">
+<meta property="og:image" content="https://arshitaprm16-beep.github.io/qr-code-generator/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="QR Generator: create a free QR code in seconds">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "QR Generator",
+ "url": "https://arshitaprm16-beep.github.io/qr-code-generator/", "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+ "description": "Free QR codes for links, Wi-Fi, UPI payments, WhatsApp, email, phone, SMS, contacts, locations and events."}
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231565c0'/%3E%3Cg fill='%23fff'%3E%3Cpath d='M5 5h9v9H5zm2 2v5h5V7zM18 5h9v9h-9zm2 2v5h5V7zM5 18h9v9H5zm2 2v5h5v-5z'/%3E%3Cpath d='M9 9h1v1H9zM22 9h1v1h-1zM9 22h1v1H9zM18 18h3v3h-3zM24 18h3v3h-3zM21 21h3v3h-3zM18 24h3v3h-3zM24 24h3v3h-3z'/%3E%3C/g%3E%3C/svg%3E">
 <script>try { const t = localStorage.getItem("qr-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <style>
@@ -124,7 +144,7 @@
   label, .heading { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
   .subheading { margin: 18px 0 8px; font-size: 15px; font-weight: 600; }
 
-  .choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .choices button { padding: 0 6px; }
   @media (max-width: 560px) { .choices { grid-template-columns: repeat(3, 1fr); } }
   .choices button { min-height: 42px; font-size: 15px; }
@@ -182,7 +202,9 @@
     background: #ffffff;
     overflow: hidden;
   }
-  #code svg { display: block; width: var(--preview, 81%); height: auto; transition: width 0.15s; }
+  #code svg { display: block; width: var(--preview, 81%); max-height: 94%; height: auto; transition: width 0.15s; }
+  .options { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+  .options .subheading { margin: 0 0 6px; }
   .preview-tip { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
 
   button {
@@ -256,6 +278,7 @@
   }
   #logo-preview { width: 48px; height: 48px; padding: 4px; border: 1px solid var(--soft); border-radius: 8px; background: #ffffff; object-fit: contain; }
 
+  .foot a { color: var(--action); }
   .foot {
     margin-top: auto;
     padding: 16px clamp(16px, 4vw, 40px);
@@ -314,6 +337,7 @@
     QR Generator
   </a>
   <a id="history-link" class="tool button-link" href="../My-QR-History/history.html" hidden>My history</a>
+  <button type="button" id="lang" class="tool" lang="hi">हिंदी</button>
   <button type="button" id="theme" class="tool"></button>
   <button type="button" id="help-open" class="tool">? Help</button>
 </header>
@@ -333,6 +357,11 @@
       <button type="button" data-type="phone" aria-pressed="false">Phone</button>
       <button type="button" data-type="sms" aria-pressed="false">SMS</button>
       <button type="button" data-type="contact" aria-pressed="false">Contact</button>
+      <button type="button" data-type="upi" aria-pressed="false">UPI pay</button>
+      <button type="button" data-type="whatsapp" aria-pressed="false">WhatsApp</button>
+      <button type="button" data-type="location" aria-pressed="false">Location</button>
+      <button type="button" data-type="social" aria-pressed="false">Social</button>
+      <button type="button" data-type="event" aria-pressed="false">Event</button>
     </div>
 
     <p class="step"><span class="num">2</span><span id="title">Enter your link</span></p>
@@ -408,6 +437,61 @@
       </div>
     </div>
 
+    <div class="fields" data-type="upi" hidden>
+      <label for="upi-id">UPI ID</label>
+      <input class="input" id="upi-id" type="text" placeholder="yourname@okaxis" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="upi-name">Name shown to the payer</label>
+      <input class="input" id="upi-name" type="text" placeholder="Asha Stores" autocomplete="off">
+      <div class="pair">
+        <div><label for="upi-amount">Amount in ₹ (optional)</label><input class="input" id="upi-amount" type="text" inputmode="decimal" placeholder="250" autocomplete="off"></div>
+        <div><label for="upi-note">Note (optional)</label><input class="input" id="upi-note" type="text" placeholder="Order 12" autocomplete="off"></div>
+      </div>
+      <p class="note">Scanning opens Google Pay, PhonePe, Paytm or any UPI app with your details filled in. The payer still checks and approves the payment in their own app. Leave the amount empty to let them type it.</p>
+    </div>
+
+    <div class="fields" data-type="whatsapp" hidden>
+      <label for="wa-number">WhatsApp number</label>
+      <input class="input" id="wa-number" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="off">
+      <label for="wa-text">Message (optional)</label>
+      <textarea class="input" id="wa-text" rows="3"></textarea>
+      <p class="note">Include the country code. A 10-digit number without one is treated as Indian (+91).</p>
+    </div>
+
+    <div class="fields" data-type="location" hidden>
+      <label for="loc-place">Place, address or Google Maps link</label>
+      <input class="input" id="loc-place" type="text" placeholder="India Gate, New Delhi" autocomplete="off">
+      <p class="note">Scanning opens the place in Google Maps. You can also enter coordinates, such as 28.6129, 77.2295.</p>
+    </div>
+
+    <div class="fields" data-type="social" hidden>
+      <div class="pair">
+        <div>
+          <label for="social-site">App</label>
+          <select class="input" id="social-site">
+            <option value="instagram">Instagram</option>
+            <option value="youtube">YouTube</option>
+            <option value="facebook">Facebook</option>
+            <option value="x">X (Twitter)</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="telegram">Telegram</option>
+          </select>
+        </div>
+        <div><label for="social-user">Username or profile link</label><input class="input" id="social-user" type="text" placeholder="yourname" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      </div>
+    </div>
+
+    <div class="fields" data-type="event" hidden>
+      <label for="ev-title">Event name</label>
+      <input class="input" id="ev-title" type="text" placeholder="Annual meeting" autocomplete="off">
+      <div class="pair">
+        <div><label for="ev-start">Starts</label><input class="input" id="ev-start" type="datetime-local"></div>
+        <div><label for="ev-end">Ends (optional)</label><input class="input" id="ev-end" type="datetime-local"></div>
+      </div>
+      <label for="ev-place">Place (optional)</label>
+      <input class="input" id="ev-place" type="text" autocomplete="off">
+      <p class="note">Scanning offers to add the event to the phone's calendar.</p>
+    </div>
+
     <button class="primary" id="generate">Generate QR code</button>
     <p class="note" id="message" role="status"></p>
   </form>
@@ -464,6 +548,34 @@
       <p class="note" id="size-note"></p>
     </div>
 
+    <div class="group" role="group" aria-labelledby="shape-heading">
+      <p class="heading" id="shape-heading">Shape and frame</p>
+      <div class="options">
+        <div>
+          <p class="subheading">Dots</p>
+          <div class="sizes" data-setting="dots">
+            <button type="button" data-value="square" aria-pressed="true">Square</button>
+            <button type="button" data-value="rounded" aria-pressed="false">Rounded</button>
+            <button type="button" data-value="dots" aria-pressed="false">Dots</button>
+          </div>
+        </div>
+        <div>
+          <p class="subheading">Corners</p>
+          <div class="sizes" data-setting="corners">
+            <button type="button" data-value="square" aria-pressed="true">Square</button>
+            <button type="button" data-value="rounded" aria-pressed="false">Rounded</button>
+          </div>
+        </div>
+        <div>
+          <p class="subheading">Frame</p>
+          <div class="sizes" data-setting="frame">
+            <button type="button" data-value="none" aria-pressed="true">None</button>
+            <button type="button" data-value="scan" aria-pressed="false">Scan me</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="group" role="group" aria-labelledby="logo-heading">
       <p class="heading" id="logo-heading">Logo</p>
       <div class="row">
@@ -477,7 +589,7 @@
   </section>
 </main>
 
-<footer class="foot">QR Generator · Free QR codes for links, Wi-Fi, email, phone, SMS and contacts</footer>
+<footer class="foot">QR Generator · Free QR codes for links, Wi-Fi, UPI, WhatsApp and more · <a href="privacy.html">Privacy</a></footer>
 
 <dialog id="help" aria-labelledby="help-title">
   <div class="dialog-head">
@@ -488,25 +600,35 @@
     <dt>Link</dt><dd>Type a website address. We check that the website exists (for http:// links, that its name exists), then make the code.</dd>
     <dt>Wi-Fi</dt><dd>Network name, password and security: WPA2 / WPA3 for a Wi-Fi with a password (almost all), or None for open public Wi-Fi. Tick "Hidden network" if your Wi-Fi name doesn't show in the list. Scanning joins the Wi-Fi without typing.</dd>
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
-    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>
+    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days. To keep the service free, uploads are limited each day; if the limit is reached, attach a Google Drive link instead.</dd>
     <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
     <dt>Phone</dt><dd>A phone number with at least 10 digits. Scanning offers to call it.</dd>
     <dt>SMS</dt><dd>A number (at least 10 digits) and a message. Scanning opens a ready-to-send text.</dd>
     <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
+    <dt>UPI pay</dt><dd>Your UPI ID and name, and an amount if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.</dd>
+    <dt>WhatsApp</dt><dd>A WhatsApp number and a message. Scanning opens a chat with the message already typed.</dd>
+    <dt>Location</dt><dd>A place, address, coordinates or Google Maps link. Scanning opens it in Google Maps.</dd>
+    <dt>Social</dt><dd>An Instagram, YouTube, Facebook, X, LinkedIn or Telegram username or profile link. Scanning opens the profile.</dd>
+    <dt>Event</dt><dd>Event name, start, end and place. Scanning offers to add it to the phone's calendar.</dd>
+    <dt>Live preview</dt><dd>The code appears by itself a moment after you stop typing. Press Generate to see any mistakes.</dd>
     <dt>Color</dt><dd>11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.</dd>
     <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
+    <dt>Shape and frame</dt><dd>Square, rounded or round dots, square or rounded corners, and a "Scan me" frame. Every style keeps the code readable.</dd>
     <dt>Logo</dt><dd>Puts your logo in the middle. The code adds extra error correction so it still scans.</dd>
     <dt>PNG</dt><dd>An image for websites, chats and slides.</dd>
     <dt>SVG</dt><dd>Stays sharp at any size; for designers and large prints.</dd>
     <dt>PDF</dt><dd>An A4 page ready to print.</dd>
     <dt>Copy</dt><dd>Copies the image so you can paste it anywhere.</dd>
     <dt>Light / Dark</dt><dd>Changes how this page looks. Your QR code stays on white so it scans.</dd>
+    <dt>हिंदी / English</dt><dd>Switches the page between Hindi and English.</dd>
+    <dt>Privacy</dt><dd>What this site stores and for how long. The link is at the bottom of the page.</dd>
     <dt id="help-history" hidden>My history</dt><dd id="help-history-text" hidden>Your saved links. Shows on your own computer only, never on the public site.</dd>
   </dl>
-  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links are saved to the site's private history, and uploaded documents are stored online for 30 days so they can be opened. Wi-Fi, email, phone, SMS and contact details and logos never leave your device.</p>
+  <p class="tip"><strong>Tip:</strong> scan the code with your phone before you print it. Links you generate or download are saved to the site's private history, and uploaded documents are stored online for 30 days so they can be opened. All other details and logos never leave your device.</p>
 </dialog>
 
 <script src="qrcode.js"></script>
+<script src="lang-hi.js"></script>
 <script>
   const QUIET_ZONE = 4; // blank modules around the code; scanners need them
   const LOGO_SHARE = 0.24; // how much of the code's width a logo may cover and still scan
@@ -516,8 +638,8 @@
     large: { px: 2048, cm: 18, preview: "100%", use: "for posters and big prints" },
   };
   const HINTS = {
-    link: "Enter a link and press Generate. The code never expires. Links are kept in this site's private history; logos stay on your device.",
-    other: "Fill in the details and press Generate. These details stay on your device and are never saved; only documents you upload are stored online, for 30 days.",
+    link: "Enter a link. The code appears as you type and never expires. Links you generate or download are kept in this site's private history; logos stay on your device.",
+    other: "Fill in the details. The code appears as you type. These details stay on your device and are never saved; only documents you upload are stored online, for 30 days.",
   };
 
   // Database (Supabase). The publishable key is meant to be public: the database only
@@ -540,6 +662,9 @@
   let colors = ["#000000"]; // one color, or the stops of a gradient
   let background = "#ffffff"; // black only for a white code
   let size = "medium";
+  let dots = "square"; // square, rounded or dots
+  let corners = "square"; // square or rounded
+  let frame = "none"; // none or scan (a "Scan me" frame)
   let edits = 0; // counts changes to the form, so a slow check can tell it's out of date
 
   // ---- What goes in the code ----
@@ -712,6 +837,89 @@
       lines.push("END:VCARD");
       return { text: lines.join("\r\n"), summary: `Saves the contact ${fullName}`, name: "qr-contact" };
     },
+    upi() {
+      const id = value("upi-id");
+      const payee = value("upi-name");
+      if (!id) fail("upi-id", "Enter the UPI ID, for example yourname@okaxis.");
+      if (!/^[\w.-]{2,256}@[a-z][a-z0-9]{1,63}$/i.test(id)) fail("upi-id", "This UPI ID has a mistake. It looks like yourname@okaxis or 9876543210@ybl.");
+      if (!payee) fail("upi-name", "Enter the name the payer should see.");
+      const params = [["pa", id], ["pn", payee]];
+      const amountText = value("upi-amount").replace(/[₹,\s]/g, "");
+      let amount = "";
+      if (amountText) {
+        if (!/^\d+(\.\d{1,2})?$/.test(amountText) || Number(amountText) <= 0 || Number(amountText) > 100000)
+          fail("upi-amount", "Enter an amount between ₹1 and ₹1,00,000, such as 250 or 99.50.");
+        amount = Number(amountText).toFixed(2);
+        params.push(["am", amount]);
+      }
+      params.push(["cu", "INR"]);
+      if (value("upi-note")) params.push(["tn", value("upi-note").slice(0, 80)]);
+      // The UPI ID is already checked to be plain letters, numbers, . - _ and @, which UPI apps expect as they are.
+      const query = params.map(([k, v]) => `${k}=${k === "pa" ? v : encodeURIComponent(v)}`).join("&");
+      return { text: `upi://pay?${query}`, summary: `Pays ${payee}${amount ? ` ₹${amount}` : ""} by UPI`, name: "qr-upi" };
+    },
+    whatsapp() {
+      let number = cleanPhone("wa-number");
+      if (!number) fail("wa-number", "Enter a WhatsApp number first.");
+      const problem = mobileProblem(number);
+      if (problem) fail("wa-number", problem);
+      number = number.replace("+", "");
+      if (!cleanPhone("wa-number").startsWith("+") && number.length === 10) number = "91" + number; // Indian number without a country code
+      const text = $("wa-text").value.trim();
+      return { text: `https://wa.me/${number}${text ? "?text=" + encodeURIComponent(text) : ""}`, summary: `Opens a WhatsApp chat with +${number}`, name: "qr-whatsapp" };
+    },
+    location() {
+      const place = value("loc-place");
+      if (!place) fail("loc-place", "Enter a place, an address or a Google Maps link.");
+      const coords = place.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+      let url;
+      if (coords) {
+        if (Math.abs(coords[1]) > 90 || Math.abs(coords[2]) > 180) fail("loc-place", "These coordinates are out of range. Please check them.");
+        url = `https://www.google.com/maps/search/?api=1&query=${coords[1]},${coords[2]}`;
+      } else if (/^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)/i.test(place)) {
+        url = parseLink(place);
+        if (!url) fail("loc-place", "This Google Maps link has a mistake. Please copy it again.");
+      } else {
+        url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+      }
+      return { text: url, summary: `Shows ${place} on Google Maps`, name: "qr-location" };
+    },
+    async social() {
+      const site = $("social-site").value;
+      const entry = value("social-user");
+      if (!entry) fail("social-user", "Enter a username or a profile link.");
+      let url;
+      if (/[./]/.test(entry) && !/^@?[\w.]+$/.test(entry)) {
+        url = parseLink(entry);
+        if (!url || !/^https?:/.test(url)) fail("social-user", "This profile link has a mistake. Please copy it again.");
+      } else {
+        const user = entry.replace(/^@/, "");
+        if (!/^[\w.-]{1,100}$/.test(user)) fail("social-user", "This username has a mistake. Use letters, numbers, dots or underscores.");
+        url = {
+          instagram: `https://instagram.com/${user}`, youtube: `https://youtube.com/@${user}`,
+          facebook: `https://facebook.com/${user}`, x: `https://x.com/${user}`,
+          linkedin: `https://linkedin.com/in/${user}`, telegram: `https://t.me/${user}`,
+        }[site];
+      }
+      const label = $("social-site").selectedOptions[0].text;
+      return { text: url, summary: `Opens ${url} (${label})`, name: `qr-${site}` };
+    },
+    event() {
+      const title = value("ev-title");
+      if (!title) fail("ev-title", "Enter the event name.");
+      const start = $("ev-start").value;
+      if (!start) fail("ev-start", "Choose when the event starts.");
+      const end = $("ev-end").value;
+      if (end && end <= start) fail("ev-end", "The end must be after the start.");
+      const stamp = (t) => t.replace(/[-:]/g, "").slice(0, 13) + "00"; // 2026-12-15T10:30 -> 20261215T103000
+      const escape = (s) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+      const lines = ["BEGIN:VEVENT", `SUMMARY:${escape(title)}`, `DTSTART:${stamp(start)}`];
+      if (end) lines.push(`DTEND:${stamp(end)}`);
+      if (value("ev-place")) lines.push(`LOCATION:${escape(value("ev-place"))}`);
+      lines.push("END:VEVENT");
+      const when = new Date(start).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      return { text: lines.join("\r\n"), summary: `Adds "${title}" on ${when} to the calendar`, name: "qr-event" };
+    },
   };
 
   // ---- Drawing ----
@@ -730,64 +938,132 @@
 
   // Gradients run from the code's top-left corner to its bottom-right, the same in every format.
   const stopAt = (i) => (colors.length === 1 ? 0 : i / (colors.length - 1));
+  const f = (v) => +v.toFixed(3); // short numbers in the files
 
-  function toSVG({ size: modules, isDark }) {
-    let path = "";
-    for (let y = 0; y < modules; y++) {
-      for (let x = 0; x < modules; x++) {
-        if (!isDark(x, y)) continue;
-        const start = x;
-        while (x + 1 < modules && isDark(x + 1, y)) x++;
-        const width = x - start + 1;
-        path += `M${start + QUIET_ZONE} ${y + QUIET_ZONE}h${width}v1h-${width}z`;
+  // ---- Shapes ----
+  // The code is a list of rounded rectangles [x, y, width, height, radius] in modules (a circle is a
+  // rectangle whose radius is half its width), so SVG, PNG and PDF all come out the same. Each finder
+  // (the three big corner squares) is a ring and a center, filled with the even-odd rule so the ring
+  // has a hole in it.
+  const isFinder = (x, y, n) => ((x < 7 || x >= n - 7) && y < 7) || (x < 7 && y >= n - 7);
+  function shapes({ size: n, isDark }) {
+    const q = QUIET_ZONE;
+    const list = [];
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        if (!isDark(x, y) || isFinder(x, y, n)) continue;
+        if (dots === "rounded") list.push([x + q, y + q, 1, 1, 0.35]);
+        else if (dots === "dots") list.push([x + q + 0.05, y + q + 0.05, 0.9, 0.9, 0.45]);
+        else {
+          const start = x; // square: one long rectangle for each run of dark modules
+          while (x + 1 < n && isDark(x + 1, y) && !isFinder(x + 1, y, n)) x++;
+          list.push([start + q, y + q, x - start + 1, 1, 0]);
+        }
       }
     }
+    // Radii small enough that every finder module's center stays inside the shape, so scanners read it.
+    const [outer, inner, eye] = corners === "rounded" ? [1.6, 1, 0.8] : [0, 0, 0];
+    for (const [fx, fy] of [[0, 0], [n - 7, 0], [0, n - 7]]) {
+      list.push([fx + q, fy + q, 7, 7, outer], [fx + q + 1, fy + q + 1, 5, 5, inner], [fx + q + 2, fy + q + 2, 3, 3, eye]);
+    }
+    return list;
+  }
+
+  function svgPath(list) {
+    return list.map(([x, y, w, h, r]) => r
+      ? `M${f(x + r)} ${f(y)}h${f(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${f(h - 2 * r)}a${r} ${r} 0 0 1 -${r} ${r}` +
+        `h-${f(w - 2 * r)}a${r} ${r} 0 0 1 -${r} -${r}v-${f(h - 2 * r)}a${r} ${r} 0 0 1 ${r} -${r}z`
+      : `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h-${f(w)}z`).join("");
+  }
+
+  // The same shapes as PDF drawing commands; corners are Bézier curves.
+  function pdfPath(list) {
+    const k = 0.5523;
+    return list.map(([x, y, w, h, r]) => {
+      if (!r) return `${f(x)} ${f(y)} ${f(w)} ${f(h)} re`;
+      const c = r * k, x2 = x + w, y2 = y + h;
+      return `${f(x + r)} ${f(y)} m ${f(x2 - r)} ${f(y)} l ${f(x2 - r + c)} ${f(y)} ${f(x2)} ${f(y + r - c)} ${f(x2)} ${f(y + r)} c ` +
+        `${f(x2)} ${f(y2 - r)} l ${f(x2)} ${f(y2 - r + c)} ${f(x2 - r + c)} ${f(y2)} ${f(x2 - r)} ${f(y2)} c ` +
+        `${f(x + r)} ${f(y2)} l ${f(x + r - c)} ${f(y2)} ${f(x)} ${f(y2 - r + c)} ${f(x)} ${f(y2 - r)} c ` +
+        `${f(x)} ${f(y + r)} l ${f(x)} ${f(y + r - c)} ${f(x + r - c)} ${f(y)} ${f(x + r)} ${f(y)} c h`;
+    }).join("\n");
+  }
+
+  // Page layout in modules. With the "Scan me" frame, the code sits in a colored border with a band
+  // of text below it; the quiet zone inside the border stays clear so the code still scans.
+  function layout(modules) {
+    const full = modules + QUIET_ZONE * 2;
+    if (frame === "none") return { full, width: full, height: full, ox: 0, oy: 0 };
+    const font = Math.max(3.2, full * 0.085);
+    const height = full + 1 + font * 2;
+    return { full, width: full + 2, height, ox: 1, oy: 1, font, baseline: (full + 1 + height) / 2 + font * 0.36 };
+  }
+  const FRAME_TEXT = "SCAN ME";
+  const frameColors = () => ({ color: colors[0], text: luminance(colors[0]) > 0.4 ? "#000000" : "#ffffff" });
+
+  function toSVG(code) {
+    const { full, width, height, ox, oy, font, baseline } = layout(code.size);
     let fill = colors[0];
     let defs = "";
     if (colors.length > 1) {
-      const end = QUIET_ZONE + modules;
+      const end = QUIET_ZONE + code.size;
       defs = `<defs><linearGradient id="qr-fill" gradientUnits="userSpaceOnUse" x1="${QUIET_ZONE}" y1="${QUIET_ZONE}" x2="${end}" y2="${end}">` +
         colors.map((c, i) => `<stop offset="${stopAt(i)}" stop-color="${c}"/>`).join("") + "</linearGradient></defs>";
       fill = "url(#qr-fill)";
     }
+    let art = "";
+    if (ox) {
+      const { color, text } = frameColors();
+      art = `<path fill="${color}" d="${svgPath([[0, 0, width, height, 1.5]])}"/>` +
+        `<text x="${f(width / 2)}" y="${f(baseline)}" fill="${text}" font-family="Arial, Helvetica, sans-serif" ` +
+        `font-weight="700" font-size="${f(font)}" text-anchor="middle">${FRAME_TEXT}</text>`;
+    }
     let picture = "";
     if (logo) {
-      const { start, side, x, y, w, h } = logoLayout(modules);
+      const { start, side, x, y, w, h } = logoLayout(code.size);
       picture = `<path fill="#fff" d="M${start} ${start}h${side}v${side}h-${side}z"/>` +
-        `<image x="${x}" y="${y}" width="${w}" height="${h}" xlink:href="${logo.dataURL}"/>`;
+        `<image x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" xlink:href="${logo.dataURL}"/>`;
     }
-    const full = modules + QUIET_ZONE * 2;
+    const crisp = dots === "square" && corners === "square" ? ' shape-rendering="crispEdges"' : "";
     const px = SIZES[size].px;
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-      `viewBox="0 0 ${full} ${full}" width="${px}" height="${px}" shape-rendering="crispEdges">${defs}` +
-      `<path fill="${background}" d="M0 0h${full}v${full}H0z"/><path fill="${fill}" d="${path}"/>${picture}</svg>`;
+      `viewBox="0 0 ${f(width)} ${f(height)}" width="${px}" height="${Math.round(px * height / width)}">${defs}${art}` +
+      `<g transform="translate(${ox} ${oy})"><path fill="${background}" d="${svgPath([[0, 0, full, full, ox ? 1 : 0]])}"/>` +
+      `<path fill="${fill}" fill-rule="evenodd"${crisp} d="${svgPath(shapes(code))}"/>${picture}</g></svg>`;
   }
 
-  function toPNG({ size: modules, isDark }) {
-    const full = modules + QUIET_ZONE * 2;
-    const scale = Math.ceil(SIZES[size].px / full); // whole pixels per module keeps the edges sharp
+  function toPNG(code) {
+    const { full, width, height, ox, oy, font, baseline } = layout(code.size);
+    const scale = Math.ceil(SIZES[size].px / width); // whole pixels per module keeps the edges sharp
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = full * scale;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
     context.scale(scale, scale);
+    if (ox) {
+      const { color, text } = frameColors();
+      context.fillStyle = color;
+      context.fill(new Path2D(svgPath([[0, 0, width, height, 1.5]])));
+      context.fillStyle = text;
+      context.font = `700 ${font}px Arial, Helvetica, sans-serif`;
+      context.textAlign = "center";
+      context.fillText(FRAME_TEXT, width / 2, baseline);
+    }
+    context.translate(ox, oy);
     context.fillStyle = background;
-    context.fillRect(0, 0, full, full);
+    context.fill(new Path2D(svgPath([[0, 0, full, full, ox ? 1 : 0]])));
     if (colors.length === 1) {
       context.fillStyle = colors[0];
     } else {
-      const end = QUIET_ZONE + modules;
+      const end = QUIET_ZONE + code.size;
       const gradient = context.createLinearGradient(QUIET_ZONE, QUIET_ZONE, end, end);
       colors.forEach((c, i) => gradient.addColorStop(stopAt(i), c));
       context.fillStyle = gradient;
     }
-    for (let y = 0; y < modules; y++) {
-      for (let x = 0; x < modules; x++) {
-        if (isDark(x, y)) context.fillRect(x + QUIET_ZONE, y + QUIET_ZONE, 1, 1);
-      }
-    }
+    context.fill(new Path2D(svgPath(shapes(code))), "evenodd");
     if (logo) {
-      const { start, side, x, y, w, h } = logoLayout(modules);
+      const { start, side, x, y, w, h } = logoLayout(code.size);
       context.fillStyle = "#fff";
       context.fillRect(start, start, side, side);
       context.drawImage(logo.canvas, x, y, w, h);
@@ -808,33 +1084,38 @@
   }
 
   // An A4 page with the code centered at the chosen width. Built by hand as a binary string.
-  function toPDF({ size: modules, isDark }) {
-    const full = modules + QUIET_ZONE * 2;
+  function toPDF(code) {
+    const { full, width: across, height: down, ox, oy, font, baseline } = layout(code.size);
     const width = Math.round(SIZES[size].cm * 72 / 2.54);
-    const scale = width / full;
-    let squares = "";
-    for (let y = 0; y < modules; y++) {
-      for (let x = 0; x < modules; x++) {
-        if (isDark(x, y)) squares += `${x + QUIET_ZONE} ${y + QUIET_ZONE} 1 1 re\n`;
-      }
-    }
+    const scale = width / across;
+    const height = down * scale;
     // Flip the page so y runs downward, in modules, as it does in the other formats.
-    let drawing = `${scale.toFixed(5)} 0 0 ${(-scale).toFixed(5)} ${(595 - width) / 2} ${(842 + width) / 2} cm\n`;
-    if (background !== "#ffffff") drawing += `${pdfRGB(background)} rg 0 0 ${full} ${full} re f\n`;
+    let drawing = `${scale.toFixed(5)} 0 0 ${(-scale).toFixed(5)} ${f((595 - width) / 2)} ${f((842 + height) / 2)} cm\n`;
+    let fonts = "";
+    if (ox) {
+      const { color, text } = frameColors();
+      const textWidth = 4.611 * font; // "SCAN ME" in Helvetica Bold is 4.611 em wide
+      drawing += `${pdfRGB(color)} rg\n${pdfPath([[0, 0, across, down, 1.5]])}\nf\n` +
+        `${pdfRGB(text)} rg BT /F1 ${f(font)} Tf 1 0 0 -1 ${f(across / 2 - textWidth / 2)} ${f(baseline)} Tm (${FRAME_TEXT}) Tj ET\n`;
+      fonts = "/Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >>";
+    }
+    drawing += `1 0 0 1 ${ox} ${oy} cm\n`;
+    if (ox || background !== "#ffffff") drawing += `${pdfRGB(background)} rg\n${pdfPath([[0, 0, full, full, ox ? 1 : 0]])}\nf\n`;
+    const path = pdfPath(shapes(code));
     let shading = "";
     if (colors.length === 1) {
-      drawing += `${pdfRGB(colors[0])} rg\n${squares}f\n`;
+      drawing += `${pdfRGB(colors[0])} rg\n${path}\nf*\n`;
     } else {
-      // Use the squares as a stencil and paint the gradient through it.
-      const end = QUIET_ZONE + modules;
-      drawing += `q\n${squares}W n\n/Sh0 sh\nQ\n`;
+      // Use the shapes as a stencil and paint the gradient through it.
+      const end = QUIET_ZONE + code.size;
+      drawing += `q\n${path}\nW* n\n/Sh0 sh\nQ\n`;
       shading = `/Shading << /Sh0 << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [${QUIET_ZONE} ${QUIET_ZONE} ${end} ${end}] ` +
         `/Function ${pdfGradient()} /Extend [true true] >> >>`;
     }
 
     let picture = "";
     if (logo) {
-      const { start, side, x, y, w, h } = logoLayout(modules);
+      const { start, side, x, y, w, h } = logoLayout(code.size);
       drawing += `1 1 1 rg ${start} ${start} ${side} ${side} re f\n` +
         `${w.toFixed(4)} 0 0 ${(-h).toFixed(4)} ${x.toFixed(4)} ${(y + h).toFixed(4)} cm /Logo Do\n`;
       const flat = document.createElement("canvas"); // JPEG has no transparency
@@ -853,7 +1134,7 @@
       "<< /Type /Catalog /Pages 2 0 R >>",
       "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R ` +
-        `/Resources << ${picture && "/XObject << /Logo 5 0 R >>"} ${shading} >> >>`,
+        `/Resources << ${picture && "/XObject << /Logo 5 0 R >>"} ${shading} ${fonts} >> >>`,
       `<< /Length ${drawing.length} >>\nstream\n${drawing}\nendstream`,
     ];
     if (picture) objects.push(picture);
@@ -871,7 +1152,7 @@
   // ---- Screen ----
 
   function say(text, isError = false, fieldId = null) {
-    $("message").textContent = text;
+    $("message").textContent = tr(text);
     $("message").classList.toggle("error", isError);
     for (const field of document.querySelectorAll("#form .input")) field.removeAttribute("aria-invalid");
     if (isError && fieldId) $(fieldId).setAttribute("aria-invalid", "true");
@@ -897,7 +1178,7 @@
     // Phones read modules of about half a millimetre or larger reliably.
     const printWidth = Math.ceil((qr.size + QUIET_ZONE * 2) * 0.05);
     const advice = printWidth > 4 ? `Dense code: print it at least ${printWidth} cm wide. ` : "";
-    say(`${advice}${content.summary}`);
+    say(`${tr(advice)}${tr(content.summary)}`);
   }
 
   const TITLES = {
@@ -907,10 +1188,15 @@
     phone: "Enter phone number",
     sms: "Enter SMS details",
     contact: "Enter contact details",
+    upi: "Enter UPI payment details",
+    whatsapp: "Enter WhatsApp details",
+    location: "Enter the place",
+    social: "Enter your social profile",
+    event: "Enter event details",
   };
   function setType(next) {
     type = next;
-    $("title").textContent = TITLES[type];
+    $("title").textContent = tr(TITLES[type]);
     for (const button of $("types").children) button.setAttribute("aria-pressed", button.dataset.type === type);
     for (const panel of document.querySelectorAll(".fields")) panel.hidden = panel.dataset.type !== type;
     content = null;
@@ -928,8 +1214,10 @@
 
   // Adds the link to the history. The code works the same whether or not this succeeds.
   // Only links are saved: Wi-Fi passwords, contacts and messages never leave the device.
+  let lastSaved = null;
   function saveToHistory() {
-    if (!DATABASE_URL || !DATABASE_KEY) return;
+    if (!DATABASE_URL || !DATABASE_KEY || !qr || type !== "link" || content.text === lastSaved) return;
+    lastSaved = content.text; // the live preview makes the same code again and again; save it once
     fetch(`${DATABASE_URL}/rest/v1/qr_links`, {
       method: "POST",
       keepalive: true,
@@ -966,46 +1254,64 @@
     }
   }
 
-  $("form").addEventListener("submit", async (event) => {
-    event.preventDefault();
+  // Makes the code. "manual" is a press of Generate: it shows mistakes and saves the link.
+  // Otherwise it is the live preview, which runs quietly a moment after the person stops typing.
+  async function makeCode(manual) {
     content = null;
     render();
-
     const startType = type;
     const startEdits = edits;
     const outOfDate = () => type !== startType || edits !== startEdits; // the person changed something meanwhile
     say("Checking…");
-    generate.disabled = true;
+    if (manual) generate.disabled = true;
     let next;
     try {
       next = await BUILDERS[type]();
     } catch (problem) {
-      if (!problem.id) throw problem;
-      if (!outOfDate()) {
+      if (!problem.id) {
+        if (!outOfDate()) say("Something went wrong. Please try again.", true);
+        console.error(problem);
+        return;
+      }
+      if (outOfDate()) return;
+      if (manual) {
         say(problem.text, true, problem.id);
         $(problem.id).focus();
+      } else {
+        render(); // still typing: keep the hint, no red warnings yet
       }
       return;
     } finally {
-      generate.disabled = false;
+      if (manual) generate.disabled = false;
     }
     if (outOfDate()) return;
 
     content = next;
     render();
-    if (qr && type === "link") saveToHistory();
+    if (!manual) return;
+    saveToHistory();
     if (qr && matchMedia("(pointer: coarse)").matches) {
       document.activeElement.blur(); // closes the on-screen keyboard so the code is visible
       $("output").scrollIntoView({ block: "nearest" });
     }
+  }
+  $("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearTimeout(liveTimer);
+    makeCode(true);
   });
 
-  // Clear the old code as soon as anything changes, so it can't be mistaken for the new one.
-  $("form").addEventListener("input", () => {
+  // Clear the old code as soon as anything changes, so it can't be mistaken for the new one,
+  // then draw the new one once the person pauses.
+  let liveTimer = 0;
+  function changed() {
     edits++;
     content = null;
     render();
-  });
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => makeCode(false), 800);
+  }
+  $("form").addEventListener("input", changed);
 
   // Reminders as soon as the person leaves a contact or email field, before they press Generate.
   $("vc-phone").addEventListener("blur", () => {
@@ -1053,6 +1359,7 @@
   // Uploads go to the "email-files" storage bucket, which only accepts new files (see supabase/setup.sql).
   const UPLOAD_TYPES = /^(application\/pdf|image\/(png|jpeg|gif|webp)|text\/(plain|csv)|application\/(msword|vnd\.ms-excel|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)))$/;
   const UPLOAD_LIMIT = 10 * 1024 * 1024;
+  const UPLOADS_PER_DAY = 5;
   $("upload-add").addEventListener("click", () => $("upload-file").click());
   $("upload-file").addEventListener("change", async () => {
     const [file] = $("upload-file").files;
@@ -1061,13 +1368,20 @@
     if (file.size > UPLOAD_LIMIT) return say("This file is bigger than 10 MB. Please choose a smaller file.", true);
     if (!UPLOAD_TYPES.test(file.type))
       return say("This kind of file can't be uploaded. Please use a PDF, Word, Excel, PowerPoint, image or text file.", true);
+    // Five uploads a day from each browser. The database also caps uploads for the whole site.
+    const today = new Date().toISOString().slice(0, 10);
+    let used = { day: today, count: 0 };
+    try { used = JSON.parse(localStorage.getItem("qr-uploads")) || used; } catch {}
+    if (used.day !== today) used = { day: today, count: 0 };
+    if (used.count >= UPLOADS_PER_DAY)
+      return say("You've uploaded 5 documents today, the daily limit. Attach a Google Drive link instead, or try again tomorrow.", true);
 
     const name = file.name.replace(/[\r\n]/g, " ").trim() || "document";
     const safe = name.replace(/[^\w.-]+/g, "_").slice(-80);
     const path = `${crypto.randomUUID()}/${safe}`; // the random part keeps each link private
     const row = addAttachRow('<span class="file-name"></span>');
     const label = row.querySelector(".file-name");
-    label.textContent = `Uploading ${name}…`;
+    label.textContent = tr(`Uploading ${name}…`);
     row.dataset.uploading = "";
     say(`Uploading ${name}…`);
     let problem = null;
@@ -1079,7 +1393,9 @@
       });
       if (!reply.ok) {
         const detail = await reply.text().catch(() => "");
-        if (reply.status === 413 || /too large|size/i.test(detail)) problem = "This file is bigger than 10 MB. Please choose a smaller file.";
+        if (reply.status === 403 || /row-level security|unauthorized/i.test(detail))
+          problem = "Uploads are paused for today because the daily limit was reached. Attach a Google Drive link instead, or try again tomorrow.";
+        else if (reply.status === 413 || /too large|size/i.test(detail)) problem = "This file is bigger than 10 MB. Please choose a smaller file.";
         else if (/mime|type/i.test(detail)) problem = "This kind of file can't be uploaded. Please use a PDF, Word, Excel, PowerPoint, image or text file.";
         else problem = "The upload service didn't accept this file right now. Please try again in a few minutes.";
       }
@@ -1091,6 +1407,8 @@
       attachLimit();
       return say(problem, true);
     }
+    used.count++;
+    try { localStorage.setItem("qr-uploads", JSON.stringify(used)); } catch {}
     delete row.dataset.uploading;
     row.dataset.name = name;
     row.dataset.url = `${DATABASE_URL}/storage/v1/object/public/email-files/${path}`;
@@ -1142,11 +1460,24 @@
     const { px, cm, preview, use } = SIZES[size];
     for (const button of document.querySelectorAll("[data-size]")) button.setAttribute("aria-pressed", button.dataset.size === size);
     const name = size[0].toUpperCase() + size.slice(1);
-    $("size-note").textContent = `${name}: PNG about ${px} px, PDF ${cm} cm wide, ${use}. SVG stays sharp at any size.`;
+    $("size-note").textContent = tr(`${name}: PNG about ${px} px, PDF ${cm} cm wide, ${use}. SVG stays sharp at any size.`);
     $("code").style.setProperty("--preview", preview);
     if (qr) render();
   }
   for (const button of document.querySelectorAll("[data-size]")) button.addEventListener("click", () => setSize(button.dataset.size));
+
+  // ---- Shape and frame ----
+
+  const SETTINGS = { dots: (v) => (dots = v), corners: (v) => (corners = v), frame: (v) => (frame = v) };
+  for (const group of document.querySelectorAll("[data-setting]")) {
+    for (const button of group.children) {
+      button.addEventListener("click", () => {
+        SETTINGS[group.dataset.setting](button.dataset.value);
+        for (const other of group.children) other.setAttribute("aria-pressed", other === button);
+        if (qr) render();
+      });
+    }
+  }
 
   // ---- Logo ----
 
@@ -1175,7 +1506,7 @@
     logo = next;
     $("logo-preview").hidden = $("logo-remove").hidden = !logo;
     if (logo) $("logo-preview").src = logo.dataURL;
-    $("logo-add").textContent = logo ? "Change logo" : "Add logo";
+    $("logo-add").textContent = tr(logo ? "Change logo" : "Add logo");
     $("logo-note").hidden = true;
     if (content) render();
   }
@@ -1199,6 +1530,7 @@
   // ---- Download and copy ----
 
   function download(blob, extension) {
+    saveToHistory(); // a link made by the live preview is saved once the person keeps it
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `${content.name}-${size}.${extension}`;
@@ -1212,8 +1544,9 @@
   $("copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": toPNG(qr) })]);
-      $("copy").textContent = "Copied";
-      setTimeout(() => ($("copy").textContent = "Copy image"), 2000);
+      saveToHistory();
+      $("copy").textContent = tr("Copied");
+      setTimeout(() => ($("copy").textContent = tr("Copy image")), 2000);
     } catch {
       say("Your browser blocked copying. Use Download PNG instead.");
     }
@@ -1226,9 +1559,47 @@
   const currentTheme = () => document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
   function showTheme() {
     $("theme").innerHTML = currentTheme() === "dark"
-      ? '<span aria-hidden="true">☀</span> Light mode'
-      : '<span aria-hidden="true">☾</span> Dark mode';
+      ? `<span aria-hidden="true">☀</span> ${tr("Light mode")}`
+      : `<span aria-hidden="true">☾</span> ${tr("Dark mode")}`;
   }
+
+  // ---- Language ----
+  // Hindi text comes from lang-hi.js. Each text on the page keeps its English words so the page can
+  // switch back; text the page writes itself (messages, the step title, buttons) goes through tr().
+  let lang = "en";
+  try { if (localStorage.getItem("qr-lang") === "hi") lang = "hi"; } catch {}
+  function tr(text) {
+    if (lang !== "hi" || !window.HINDI) return text;
+    if (HINDI[text]) return HINDI[text];
+    for (const [pattern, out] of HINDI_PATTERNS) if (pattern.test(text)) return text.replace(pattern, out);
+    return text;
+  }
+  const englishText = new WeakMap();
+  const WRITTEN_BY_PAGE = "script, style, #code, #message, #title, #size-note, #theme, #lang, #logo-add, #copy, .file-name";
+  function translatePage() {
+    document.documentElement.lang = lang;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode()); ) {
+      if (node.parentElement.closest(WRITTEN_BY_PAGE)) continue;
+      if (!englishText.has(node)) englishText.set(node, node.nodeValue);
+      const english = englishText.get(node);
+      const words = english.trim();
+      node.nodeValue = lang === "hi" && words && HINDI[words] ? english.replace(words, HINDI[words]) : english;
+    }
+    $("lang").textContent = lang === "hi" ? "English" : "हिंदी";
+    $("lang").lang = lang === "hi" ? "en" : "hi";
+    $("title").textContent = tr(TITLES[type]);
+    $("logo-add").textContent = tr(logo ? "Change logo" : "Add logo");
+    $("copy").textContent = tr("Copy image");
+    showTheme();
+    setSize(size);
+    render();
+  }
+  $("lang").addEventListener("click", () => {
+    lang = lang === "hi" ? "en" : "hi";
+    try { localStorage.setItem("qr-lang", lang); } catch {}
+    translatePage();
+  });
   $("theme").addEventListener("click", () => {
     const next = currentTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -1256,10 +1627,27 @@
     document.head.append(marker);
   }
 
+  // Visitor count for the owner's history page: one row per browser session, holding only the time
+  // of the visit. Nothing about the visitor is stored. The owner's own test copies aren't counted.
+  if (location.protocol !== "file:" && !["localhost", "127.0.0.1"].includes(location.hostname)) {
+    try {
+      if (!sessionStorage.getItem("qr-visit")) {
+        sessionStorage.setItem("qr-visit", "1");
+        fetch(`${DATABASE_URL}/rest/v1/site_visits`, {
+          method: "POST",
+          keepalive: true,
+          headers: { apikey: DATABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: "{}",
+        }).catch(() => {});
+      }
+    } catch {}
+  }
+
   showTheme();
   setColors(colors);
   setSize(size);
   setType(type);
+  if (lang === "hi") translatePage();
 </script>
 </body>
 </html>
