@@ -10,40 +10,55 @@
 <style>
   :root {
     color-scheme: light;
-    --page: #dfe9f5;
+    --page: #f4f7fb;
+    --card: #ffffff;
     --ink: #10233f;
-    --muted: #465a78;
+    --muted: #5a6b85;
     --field: #ffffff;
-    --line: #7389a8;
-    --action: #1746c7;
-    --action-hover: #10359a;
+    --line: #c9d6e8;
+    --soft: #e3e9f2;
+    --tint: #eef3fa;
+    --action: #1565c0;
+    --action-hover: #0f4c94;
     --on-action: #ffffff;
     --error: #a81e2d;
+    --ok-bg: #e7f5ec;
+    --ok-ink: #1e6b3a;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0e1a2d;
+    --page: #0d1524;
+    --card: #152034;
     --ink: #eaf1fb;
     --muted: #a9bad3;
-    --field: #17263f;
-    --line: #6079a0;
-    --action: #9dbbff;
-    --action-hover: #c0d4ff;
+    --field: #0f192b;
+    --line: #3a4d6d;
+    --soft: #24324b;
+    --tint: #1c2a42;
+    --action: #8fb3ff;
+    --action-hover: #b9d0ff;
     --on-action: #0b1830;
     --error: #ff9ea6;
+    --ok-bg: #173a27;
+    --ok-ink: #9be0b4;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --page: #0e1a2d;
+      --page: #0d1524;
+      --card: #152034;
       --ink: #eaf1fb;
       --muted: #a9bad3;
-      --field: #17263f;
-      --line: #6079a0;
-      --action: #9dbbff;
-      --action-hover: #c0d4ff;
+      --field: #0f192b;
+      --line: #3a4d6d;
+      --soft: #24324b;
+      --tint: #1c2a42;
+      --action: #8fb3ff;
+      --action-hover: #b9d0ff;
       --on-action: #0b1830;
       --error: #ff9ea6;
+      --ok-bg: #173a27;
+      --ok-ink: #9be0b4;
     }
   }
 
@@ -53,69 +68,72 @@
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 16px clamp(16px, 4vw, 40px) 48px;
+    display: flex;
+    flex-direction: column;
     background: var(--page);
     color: var(--ink);
-    font: 17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
   }
 
+  /* Header: brand on the left, tools on the right */
   .top {
-    max-width: 1120px;
-    margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    align-items: center;
     gap: 10px;
+    padding: 12px clamp(16px, 4vw, 40px);
+    background: var(--card);
+    border-bottom: 1px solid var(--soft);
   }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); font-size: 19px; font-weight: 700; text-decoration: none; }
+  .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: #1565c0; display: grid; place-items: center; }
+  .brand-logo svg { width: 20px; height: 20px; }
   .button-link {
-    border: 2px solid var(--action);
+    border: 1px solid var(--line);
     border-radius: 8px;
-    color: var(--action);
-    font-weight: 600;
+    color: var(--ink);
+    font-weight: 500;
     text-decoration: none;
   }
-  .tool {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 15px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .tool { min-height: 38px; padding: 0 14px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .top button.tool { border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+  .top .tool:hover { border-color: var(--action); color: var(--action); }
+
+  .hero { width: 100%; max-width: 1160px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 4px; }
+  h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  .trust { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+  .trust span::before { content: "✓"; margin-right: 6px; color: var(--ok-ink); font-weight: 700; }
 
   /* Reading order is details, code, style. Wide screens keep the code on the right. */
   main {
-    max-width: 1120px;
+    width: 100%;
+    max-width: 1160px;
     margin: 20px auto 0;
+    padding: 0 clamp(16px, 4vw, 40px) 40px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-    gap: 32px 72px;
+    gap: 20px 28px;
     align-items: start;
   }
   #form, #style { grid-column: 1; }
   #output { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
 
-  h1 {
-    margin: 0 0 24px;
-    font-family: Bahnschrift, "DIN Alternate", system-ui, sans-serif;
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 700;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-  label, .heading { display: block; margin: 0 0 8px; font-size: 17px; font-weight: 600; }
-  .subheading { margin: 14px 0 8px; font-size: 15px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--soft); border-radius: 14px; padding: 22px 24px; }
+  .step { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+  .step + .step, .choices + .step { margin-top: 22px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); color: var(--action); display: grid; place-items: center; font-size: 14px; }
+  label, .heading { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .subheading { margin: 18px 0 8px; font-size: 15px; font-weight: 600; }
 
-  .choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 22px; }
+  .choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .choices button { padding: 0 6px; }
   @media (max-width: 560px) { .choices { grid-template-columns: repeat(3, 1fr); } }
-  .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
-  .choices button, .sizes button { min-height: 44px; font-size: 16px; }
-  .sizes button { padding: 0 16px; }
-  .choices button[aria-pressed="true"], .sizes button[aria-pressed="true"] {
-    background: var(--action);
-    color: var(--on-action);
-  }
+  .choices button { min-height: 42px; font-size: 15px; }
+  .choices button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
+
+  .sizes { display: inline-grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .sizes button { min-height: 40px; padding: 0 20px; border: 0; border-radius: 0; color: var(--ink); font-weight: 500; }
+  .sizes button + button { border-left: 1px solid var(--line); }
+  .sizes button[aria-pressed="true"] { background: var(--action); color: var(--on-action); }
 
   .fields label:not(:first-child), .pair { margin-top: 14px; }
   .pair label { margin-top: 0 !important; }
@@ -123,23 +141,24 @@
   .input {
     display: block;
     width: 100%;
-    height: 52px;
-    padding: 0 16px;
-    border: 2px solid var(--line);
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--field);
     color: inherit;
     font: inherit;
   }
-  #link { height: 56px; font-size: 18px; }
-  textarea.input { height: auto; min-height: 88px; padding: 12px 16px; resize: vertical; }
+  .input:hover { border-color: var(--muted); }
+  #link { height: 52px; font-size: 17px; }
+  textarea.input { height: auto; min-height: 84px; padding: 12px 14px; resize: vertical; }
   .input::placeholder { color: var(--muted); opacity: 1; }
-  .input[aria-invalid="true"] { border-color: var(--error); }
+  .input[aria-invalid="true"] { border: 2px solid var(--error); }
   .input:disabled { opacity: 0.5; }
   :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
-  #generate { margin-top: 18px; min-width: 200px; }
+  #generate { width: 100%; margin-top: 18px; min-height: 50px; font-size: 17px; }
 
-  .note { margin: 10px 0 0; color: var(--muted); }
+  .note { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
   .error { color: var(--error); }
   #message {
     min-height: 3em;
@@ -150,21 +169,26 @@
     overflow: hidden;
   }
 
+  /* Preview card */
+  .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-weight: 700; }
+  .badge { padding: 3px 10px; border-radius: 999px; background: var(--ok-bg); color: var(--ok-ink); font-size: 13px; font-weight: 600; }
   #code {
     aspect-ratio: 1;
     width: 100%;
     display: grid;
     place-items: center;
+    border: 1px solid var(--soft);
     border-radius: 12px;
     background: #ffffff;
     overflow: hidden;
   }
   #code svg { display: block; width: var(--preview, 81%); height: auto; transition: width 0.15s; }
+  .preview-tip { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
 
   button {
-    min-height: 48px;
-    padding: 0 18px;
-    border: 2px solid var(--action);
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
     border-radius: 8px;
     background: transparent;
     color: var(--action);
@@ -174,40 +198,46 @@
     text-decoration: none;
     cursor: pointer;
   }
-  button:hover, .tool:hover { border-color: var(--action-hover); color: var(--action-hover); }
-  button.primary, button.primary:hover { background: var(--action); color: var(--on-action); }
-  button.primary:hover { background: var(--action-hover); }
+  button:hover { border-color: var(--action); color: var(--action-hover); }
+  button.primary, button.primary:hover { background: var(--action); border-color: var(--action); color: var(--on-action); }
+  button.primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
   button:disabled { opacity: 0.45; pointer-events: none; }
-  #actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-  #actions button { flex: 1 1 auto; }
+  #actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .group + .group { margin-top: 24px; }
-  .swatch, #color {
-    width: 44px;
-    height: 44px;
+  .group + .group { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--soft); }
+
+  /* Gradients: big labelled swatches in their real colors */
+  .grads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .swatch {
+    height: 52px;
     min-height: 0;
-    padding: 0;
-    border: 2px solid var(--line);
-    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: flex-end;
+    border: 0;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   }
-  .swatch:hover { border-color: var(--ink); }
-  .swatch[aria-pressed="true"] { border-color: var(--page); box-shadow: 0 0 0 3px var(--ink); }
-  #color { padding: 3px; background: var(--field); cursor: pointer; }
-  .custom { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 400; cursor: pointer; }
-  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .swatch:hover { color: #ffffff; box-shadow: 0 0 0 2px var(--line); }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+  #color { width: 44px; height: 44px; min-height: 0; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); cursor: pointer; }
+  .custom { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-weight: 500; cursor: pointer; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
   .chip {
-    min-height: 44px;
+    min-height: 42px;
     padding: 0 10px;
     display: flex;
     align-items: center;
     gap: 8px;
-    border-color: var(--line);
     color: var(--ink);
     font-weight: 500;
   }
-  .chip[aria-pressed="true"] { border-color: var(--action); box-shadow: inset 0 0 0 2px var(--action); font-weight: 700; }
-  .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgb(128 128 128 / 0.6); }
+  .chip[aria-pressed="true"] { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); background: var(--tint); font-weight: 700; }
+  .dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(128 128 128 / 0.6); }
   .attach-row { display: flex; gap: 8px; margin-top: 8px; }
   .attach-row .input { flex: 1; min-width: 0; }
   #attach-buttons { margin-top: 8px; }
@@ -216,21 +246,24 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    min-height: 52px;
-    padding: 0 16px;
-    border: 2px dashed var(--line);
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px dashed var(--line);
     border-radius: 8px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  #logo-preview {
-    width: 48px;
-    height: 48px;
-    padding: 4px;
-    border-radius: 8px;
-    background: #ffffff;
-    object-fit: contain;
+  #logo-preview { width: 48px; height: 48px; padding: 4px; border: 1px solid var(--soft); border-radius: 8px; background: #ffffff; object-fit: contain; }
+
+  .foot {
+    margin-top: auto;
+    padding: 16px clamp(16px, 4vw, 40px);
+    background: var(--card);
+    border-top: 1px solid var(--soft);
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
   }
 
   dialog {
@@ -238,33 +271,36 @@
     max-height: calc(100vh - 48px);
     padding: 24px;
     border: 0;
-    border-radius: 12px;
-    background: var(--field);
+    border-radius: 14px;
+    background: var(--card);
     color: var(--ink);
   }
   dialog::backdrop { background: rgb(5 12 24 / 0.6); }
   .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .dialog-head h2 { margin: 0; font-size: 24px; }
+  .dialog-head h2 { margin: 0; font-size: 22px; }
   .help-list { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0; }
   .help-list dt { font-weight: 700; }
   .help-list dd { margin: 0; color: var(--muted); }
-  .tip { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .tip { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--soft); }
 
   /* Laptop and tablet landscape */
   @media (max-width: 1024px) {
-    main { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); column-gap: 40px; }
+    main { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); column-gap: 20px; }
   }
-  /* Tablet portrait and phone: one column */
+  /* Tablet portrait and phone: one column, the code right after the details */
   @media (max-width: 800px) {
-    main { grid-template-columns: minmax(0, 1fr); max-width: 560px; gap: 28px; margin-top: 16px; }
+    main, .hero { max-width: 600px; }
+    main { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
     #form, #style, #output { grid-column: auto; grid-row: auto; position: static; }
-    .top { max-width: 560px; }
   }
   /* Phone */
   @media (max-width: 480px) {
+    .card { padding: 18px 16px; }
+    .top { flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+    .brand { flex: 1 0 100%; font-size: 17px; white-space: nowrap; }
+    .tool { min-height: 36px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
     .pair { grid-template-columns: 1fr; }
-    #generate { width: 100%; }
-    #actions button { flex-basis: calc(50% - 5px); }
+    .grads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .help-list { grid-template-columns: 1fr; gap: 2px; }
     .help-list dd { margin-bottom: 10px; }
     dialog { padding: 20px 18px; }
@@ -273,16 +309,23 @@
 </head>
 <body>
 <header class="top">
+  <a class="brand" href="./" aria-label="QR Generator home">
+    <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 20 20" fill="#fff"><path d="M2 2h7v7H2zm2 2v3h3V4zM11 2h7v7h-7zm2 2v3h3V4zM2 11h7v7H2zm2 2v3h3v-3zM11 11h3v3h-3zM15 15h3v3h-3zM15 11h3v2h-3zM11 15h2v3h-2z"/></svg></span>
+    QR Generator
+  </a>
   <a id="history-link" class="tool button-link" href="../My-QR-History/history.html" hidden>My history</a>
   <button type="button" id="theme" class="tool"></button>
   <button type="button" id="help-open" class="tool">? Help</button>
 </header>
 
-<main>
-  <form id="form" novalidate>
-    <h1 id="title">ENTER URL AND GET QR CODE</h1>
+<section class="hero">
+  <h1>Create a free QR code in seconds</h1>
+  <p class="trust"><span>Free</span><span>No sign-up</span><span>Never expires</span><span>PNG, SVG and PDF</span></p>
+</section>
 
-    <p class="heading" id="type-heading">QR type</p>
+<main>
+  <form id="form" class="card" novalidate>
+    <p class="step" id="type-heading"><span class="num">1</span>Choose type</p>
     <div class="choices" id="types" role="group" aria-labelledby="type-heading">
       <button type="button" data-type="link" aria-pressed="true">Link</button>
       <button type="button" data-type="wifi" aria-pressed="false">Wi-Fi</button>
@@ -291,6 +334,8 @@
       <button type="button" data-type="sms" aria-pressed="false">SMS</button>
       <button type="button" data-type="contact" aria-pressed="false">Contact</button>
     </div>
+
+    <p class="step"><span class="num">2</span><span id="title">Enter your link</span></p>
 
     <div class="fields" data-type="link">
       <label for="link">Your link</label>
@@ -363,11 +408,12 @@
       </div>
     </div>
 
-    <button class="primary" id="generate">Generate</button>
+    <button class="primary" id="generate">Generate QR code</button>
     <p class="note" id="message" role="status"></p>
   </form>
 
-  <div id="output">
+  <div id="output" class="card">
+    <div class="preview-head"><span>Live preview</span><span class="badge" id="ready" hidden>✓ Ready to scan</span></div>
     <div id="code"></div>
     <div id="actions">
       <button type="button" class="primary" id="png" disabled>Download PNG</button>
@@ -375,11 +421,13 @@
       <button type="button" id="pdf" disabled>Download PDF</button>
       <button type="button" id="copy" disabled>Copy image</button>
     </div>
+    <p class="preview-tip">Tip: scan the code with your phone before you print it.</p>
   </div>
 
-  <section id="style" aria-label="Style">
+  <section id="style" class="card" aria-label="Style">
+    <p class="step"><span class="num">3</span>Style it</p>
     <div class="group" role="group" aria-labelledby="color-heading">
-      <p class="heading" id="color-heading">QR color</p>
+      <p class="heading" id="color-heading">Color</p>
       <div class="chips">
         <button type="button" class="chip" data-colors="#c62828"><span class="dot"></span>Red</button>
         <button type="button" class="chip" data-colors="#1565c0"><span class="dot"></span>Blue</button>
@@ -396,11 +444,11 @@
       <p class="note">Light colors use deeper shades so phones can still scan the code.</p>
       <label class="custom"><input type="color" id="color" value="#000000">Any color</label>
       <p class="subheading">Gradient (multicolor)</p>
-      <div class="row">
-        <button type="button" class="swatch" data-colors="#1746c7,#0b6b3a" aria-label="Ocean gradient"></button>
-        <button type="button" class="swatch" data-colors="#b3162b,#6b21a8" aria-label="Sunset gradient"></button>
-        <button type="button" class="swatch" data-colors="#6b21a8,#c2185b" aria-label="Berry gradient"></button>
-        <button type="button" class="swatch" data-colors="#b3162b,#6b21a8,#1746c7,#0b6b3a" aria-label="Rainbow gradient"></button>
+      <div class="grads">
+        <button type="button" class="swatch" data-colors="#1746c7,#0b6b3a" aria-label="Ocean gradient">Ocean</button>
+        <button type="button" class="swatch" data-colors="#b3162b,#6b21a8" aria-label="Sunset gradient">Sunset</button>
+        <button type="button" class="swatch" data-colors="#6b21a8,#c2185b" aria-label="Berry gradient">Berry</button>
+        <button type="button" class="swatch" data-colors="#b3162b,#6b21a8,#1746c7,#0b6b3a" aria-label="Rainbow gradient">Rainbow</button>
       </div>
       <p class="note error" id="color-note" role="status" hidden>This color is too light for some phones to scan. Pick a darker one.</p>
       <p class="note" id="invert-note" role="status" hidden>White makes a white code on black. Most phone cameras read it, but some older scanner apps can't, so test it before printing.</p>
@@ -428,6 +476,8 @@
     </div>
   </section>
 </main>
+
+<footer class="foot">QR Generator · Free QR codes for links, Wi-Fi, email, phone, SMS and contacts</footer>
 
 <dialog id="help" aria-labelledby="help-title">
   <div class="dialog-head">
@@ -830,6 +880,7 @@
   function render() {
     qr = content && encodeQR(content.text, { strongest: Boolean(logo) });
     for (const id of ["png", "svg", "pdf", "copy"]) $(id).disabled = !qr;
+    $("ready").hidden = !qr;
 
     if (!qr) {
       $("code").innerHTML = EMPTY_CODE;
@@ -850,12 +901,12 @@
   }
 
   const TITLES = {
-    link: "ENTER URL AND GET QR CODE",
-    wifi: "ENTER WI-FI DETAILS AND GET QR CODE",
-    email: "ENTER EMAIL DETAILS AND GET QR CODE",
-    phone: "ENTER PHONE NUMBER AND GET QR CODE",
-    sms: "ENTER SMS DETAILS AND GET QR CODE",
-    contact: "ENTER CONTACT DETAILS AND GET QR CODE",
+    link: "Enter your link",
+    wifi: "Enter Wi-Fi details",
+    email: "Enter email details",
+    phone: "Enter phone number",
+    sms: "Enter SMS details",
+    contact: "Enter contact details",
   };
   function setType(next) {
     type = next;
