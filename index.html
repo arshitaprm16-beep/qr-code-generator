@@ -309,9 +309,8 @@
         <div>
           <label for="wifi-security">Security</label>
           <select class="input" id="wifi-security">
-            <option value="WPA">WPA / WPA2 / WPA3</option>
-            <option value="WEP">WEP (old)</option>
-            <option value="nopass">None (open network)</option>
+            <option value="WPA">WPA2 / WPA3</option>
+            <option value="nopass">None (open)</option>
           </select>
         </div>
       </div>
@@ -437,7 +436,7 @@
   </div>
   <dl class="help-list">
     <dt>Link</dt><dd>Type a website address. We check that the website exists (for http:// links, that its name exists), then make the code.</dd>
-    <dt>Wi-Fi</dt><dd>Network name, password and security. Tick "Hidden network" if your Wi-Fi name doesn't show in the list. Scanning joins the Wi-Fi without typing.</dd>
+    <dt>Wi-Fi</dt><dd>Network name, password and security: WPA2 / WPA3 for a Wi-Fi with a password (almost all), or None for open public Wi-Fi. Tick "Hidden network" if your Wi-Fi name doesn't show in the list. Scanning joins the Wi-Fi without typing.</dd>
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
     <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>
     <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
@@ -601,7 +600,6 @@
       if (!ssid.trim()) fail("wifi-ssid", "Enter the Wi-Fi network name.");
       if (security === "WPA" && (password.length < 8 || password.length > 63))
         fail("wifi-pass", "Wi-Fi passwords are 8 to 63 characters. Please enter the password again.");
-      if (security === "WEP" && !password) fail("wifi-pass", "Enter the Wi-Fi password.");
       const escape = (s) => s.replace(/([\\;,:"])/g, "\\$1");
       const pass = security === "nopass" ? "" : `P:${escape(password)};`;
       const hidden = $("wifi-hidden").checked ? "H:true;" : "";
