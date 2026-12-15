@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QR Generator</title>
 <meta name="description" content="Make QR codes for links, Wi-Fi, email, phone, SMS and contacts, in your own colors, with your own logo.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231565c0'/%3E%3Cg fill='%23fff'%3E%3Cpath d='M5 5h9v9H5zm2 2v5h5V7zM18 5h9v9h-9zm2 2v5h5V7zM5 18h9v9H5zm2 2v5h5v-5z'/%3E%3Cpath d='M9 9h1v1H9zM22 9h1v1h-1zM9 22h1v1H9zM18 18h3v3h-3zM24 18h3v3h-3zM21 21h3v3h-3zM18 24h3v3h-3zM24 24h3v3h-3z'/%3E%3C/g%3E%3C/svg%3E">
 <script>try { const t = localStorage.getItem("qr-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <style>
   :root {
@@ -279,7 +280,7 @@
 
 <main>
   <form id="form" novalidate>
-    <h1>ENTER URL AND GET QR CODE</h1>
+    <h1 id="title">ENTER URL AND GET QR CODE</h1>
 
     <p class="heading" id="type-heading">QR type</p>
     <div class="choices" id="types" role="group" aria-labelledby="type-heading">
@@ -314,6 +315,7 @@
           </select>
         </div>
       </div>
+      <label class="custom"><input type="checkbox" id="wifi-hidden">Hidden network (its name doesn't show in the Wi-Fi list)</label>
     </div>
 
     <div class="fields" data-type="email" hidden>
@@ -434,12 +436,13 @@
     <button type="button" id="help-close">Close</button>
   </div>
   <dl class="help-list">
-    <dt>Link</dt><dd>Type a website address. We check that the website exists, then make the code.</dd>
-    <dt>Wi-Fi</dt><dd>Network name, password and security. Scanning joins the Wi-Fi without typing.</dd>
+    <dt>Link</dt><dd>Type a website address. We check that the website exists (for http:// links, that its name exists), then make the code.</dd>
+    <dt>Wi-Fi</dt><dd>Network name, password and security. Tick "Hidden network" if your Wi-Fi name doesn't show in the list. Scanning joins the Wi-Fi without typing.</dd>
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
-    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>    <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
-    <dt>Phone</dt><dd>A phone number. Scanning offers to call it.</dd>
-    <dt>SMS</dt><dd>A number and a message. Scanning opens a ready-to-send text.</dd>
+    <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days.</dd>
+    <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
+    <dt>Phone</dt><dd>A phone number with at least 10 digits. Scanning offers to call it.</dd>
+    <dt>SMS</dt><dd>A number (at least 10 digits) and a message. Scanning opens a ready-to-send text.</dd>
     <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
     <dt>Color</dt><dd>11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.</dd>
     <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
@@ -511,14 +514,14 @@
   }
 
   const EMAIL = /^[^\s@?#&]+@[^\s@?#&]+\.[a-z]{2,}$/i;
-  const PHONE = /^\+?\d{6,15}$/;
   const value = (id) => $(id).value.trim();
   const cleanPhone = (id) => value(id).replace(/[\s().-]/g, "");
   function fail(id, text) { throw { id, text }; }
   function phoneFrom(id) {
     const number = cleanPhone(id);
     if (!number) fail(id, "Enter a phone number first.");
-    if (!PHONE.test(number)) fail(id, "This phone number has a mistake. Please enter it again, for example +91 98765 43210.");
+    const problem = mobileProblem(number); // the same rule as Contact: at least 10 digits
+    if (problem) fail(id, problem);
     return number;
   }
 
@@ -601,7 +604,8 @@
       if (security === "WEP" && !password) fail("wifi-pass", "Enter the Wi-Fi password.");
       const escape = (s) => s.replace(/([\\;,:"])/g, "\\$1");
       const pass = security === "nopass" ? "" : `P:${escape(password)};`;
-      return { text: `WIFI:T:${security};S:${escape(ssid)};${pass};`, summary: `Joins the Wi-Fi network "${ssid}"`, name: "qr-wifi" };
+      const hidden = $("wifi-hidden").checked ? "H:true;" : "";
+      return { text: `WIFI:T:${security};S:${escape(ssid)};${pass}${hidden};`, summary: `Joins the Wi-Fi network "${ssid}"`, name: "qr-wifi" };
     },
     async email() {
       const to = value("email-to");
@@ -847,8 +851,17 @@
     say(`${advice}${content.summary}`);
   }
 
+  const TITLES = {
+    link: "ENTER URL AND GET QR CODE",
+    wifi: "ENTER WI-FI DETAILS AND GET QR CODE",
+    email: "ENTER EMAIL DETAILS AND GET QR CODE",
+    phone: "ENTER PHONE NUMBER AND GET QR CODE",
+    sms: "ENTER SMS DETAILS AND GET QR CODE",
+    contact: "ENTER CONTACT DETAILS AND GET QR CODE",
+  };
   function setType(next) {
     type = next;
+    $("title").textContent = TITLES[type];
     for (const button of $("types").children) button.setAttribute("aria-pressed", button.dataset.type === type);
     for (const panel of document.querySelectorAll(".fields")) panel.hidden = panel.dataset.type !== type;
     content = null;
@@ -877,8 +890,20 @@
   }
 
   // Checks that the website answers, which catches mistyped and made-up addresses.
-  // Only https links can be checked from a web page; other kinds are let through.
+  // A secure page can't open http links, so for those we check that the website's name exists
+  // in the internet's address book (DNS) instead. Other kinds, such as mailto:, are let through.
   async function linkWorks(link) {
+    if (link.startsWith("http://")) {
+      const host = new URL(link).hostname;
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return true; // a numeric address has no name to look up
+      try {
+        const reply = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`,
+          { signal: AbortSignal.timeout(6000) });
+        return (await reply.json()).Status !== 3; // 3 means "no such domain"
+      } catch {
+        return true; // couldn't check, so don't block the person
+      }
+    }
     if (!link.startsWith("https://")) return true;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -996,17 +1021,26 @@
     label.textContent = `Uploading ${name}…`;
     row.dataset.uploading = "";
     say(`Uploading ${name}…`);
+    let problem = null;
     try {
       const reply = await fetch(`${DATABASE_URL}/storage/v1/object/email-files/${path}`, {
         method: "POST",
         headers: { apikey: DATABASE_KEY, "Content-Type": file.type, "x-upsert": "false" },
         body: file,
       });
-      if (!reply.ok) throw new Error(reply.status);
+      if (!reply.ok) {
+        const detail = await reply.text().catch(() => "");
+        if (reply.status === 413 || /too large|size/i.test(detail)) problem = "This file is bigger than 10 MB. Please choose a smaller file.";
+        else if (/mime|type/i.test(detail)) problem = "This kind of file can't be uploaded. Please use a PDF, Word, Excel, PowerPoint, image or text file.";
+        else problem = "The upload service didn't accept this file right now. Please try again in a few minutes.";
+      }
     } catch {
+      problem = "The upload didn't work. Please check your internet connection and try again.";
+    }
+    if (problem) {
       row.remove();
       attachLimit();
-      return say("The upload didn't work. Please check your internet connection and try again.", true);
+      return say(problem, true);
     }
     delete row.dataset.uploading;
     row.dataset.name = name;
