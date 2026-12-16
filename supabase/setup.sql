@@ -11,8 +11,8 @@ create table if not exists public.qr_links (
 -- Row Level Security: with it on, the public key can do only what a policy allows.
 alter table public.qr_links enable row level security;
 
--- The page may add links. There is no policy for reading, changing or deleting,
--- so only you can see the history, in the Supabase dashboard (Table Editor > qr_links).
+-- The page may add links. Visitors can't read, change or delete them: only you can, in the
+-- Supabase dashboard (Table Editor > qr_links) or on your private history page (see the end).
 drop policy if exists "Page can add links" on public.qr_links;
 create policy "Page can add links" on public.qr_links
   for insert to anon
@@ -62,18 +62,13 @@ create policy "Page can count visits" on public.site_visits
   for insert to anon
   with check (true);
 grant insert on public.site_visits to anon;
-grant select on public.site_visits to authenticated;
 
--- Only the owner can read the saved links and visit counts, on the private history page. Replace
--- OWNER-USER-ID with the owner's id from Authentication > Users before running these two.
-drop policy if exists "Owner can read links" on public.qr_links;
-create policy "Owner can read links" on public.qr_links
-  for select to authenticated
-  using (auth.uid() = 'OWNER-USER-ID'::uuid);
-drop policy if exists "Owner can read visits" on public.site_visits;
-create policy "Owner can read visits" on public.site_visits
-  for select to authenticated
-  using (auth.uid() = 'OWNER-USER-ID'::uuid);
+-- Owner-only reading, for the private history page on the owner's PC. Replace OWNER_USER_ID with
+-- your user's id (Authentication > Users) before running these two lines.
+-- create policy "Owner can read links" on public.qr_links for select to authenticated
+--   using (auth.uid() = 'OWNER_USER_ID'::uuid);
+-- create policy "Owner can read visits" on public.site_visits for select to authenticated
+--   using (auth.uid() = 'OWNER_USER_ID'::uuid);
 
 -- Auto-delete: uploaded files are removed 30 days after upload. Every day at 03:00 UTC a cron job
 -- calls the Edge Function delete-old-files (supabase/functions/delete-old-files/index.ts), which
