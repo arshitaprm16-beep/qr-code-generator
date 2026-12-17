@@ -416,6 +416,7 @@
     <div class="fields" data-type="phone" hidden>
       <label for="phone-number">Phone number</label>
       <input class="input" id="phone-number" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="off">
+      <p class="note">Include the country code. A 10-digit number without one is treated as Indian (+91).</p>
     </div>
 
     <div class="fields" data-type="sms" hidden>
@@ -606,14 +607,14 @@
     <dt>Email</dt><dd>Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.</dd>
     <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days. To keep the service free, uploads are limited each day; if the limit is reached, attach a Google Drive link instead.</dd>
     <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
-    <dt>Phone</dt><dd>A phone number with at least 10 digits. Scanning offers to call it.</dd>
+    <dt>Phone</dt><dd>A phone number with at least 10 digits. A 10-digit number without a country code gets +91 added. Scanning offers to call it.</dd>
     <dt>SMS</dt><dd>A number (at least 10 digits) and a message. A 10-digit number without a country code gets +91 added. Scanning opens a ready-to-send text.</dd>
-    <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
-    <dt>UPI pay</dt><dd>Your UPI ID and name, and an amount if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.</dd>
+    <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits (a 10-digit number gets +91 added), and the email is checked for mistakes and fake addresses.</dd>
+    <dt>UPI pay</dt><dd>Your UPI ID and name, and an amount (₹1 to ₹1,00,000) if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.</dd>
     <dt>WhatsApp</dt><dd>A WhatsApp number and a message. Scanning opens a chat with the message already typed.</dd>
     <dt>Location</dt><dd>A place, address, coordinates or Google Maps link in India. When you press Generate, we check on OpenStreetMap that the place is real and in India. Scanning opens it in Google Maps.</dd>
     <dt>Social</dt><dd>An Instagram, YouTube, Facebook, X, LinkedIn or Telegram username or profile link. Scanning opens the profile.</dd>
-    <dt>Event</dt><dd>Event name, start, end and place. Scanning offers to add it to the phone's calendar.</dd>
+    <dt>Event</dt><dd>Event name, start, end and place. Scanning offers to add it to the phone's calendar. The code uses the standard calendar format that iPhone and Android read.</dd>
     <dt>More types</dt><dd>Shows Email, Phone, SMS, Location, Social and Event. Press it again to hide them.</dd>
     <dt>Live preview</dt><dd>The code appears by itself a moment after you stop typing. Press Generate to see any mistakes.</dd>
     <dt>Color</dt><dd>11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.</dd>
@@ -697,6 +698,8 @@
   const value = (id) => $(id).value.trim();
   const cleanPhone = (id) => value(id).replace(/[\s().-]/g, "");
   function fail(id, text) { throw { id, text }; }
+  // A 10-digit number without a country code is treated as Indian, the same in Phone, SMS, Contact and WhatsApp.
+  const withIndiaCode = (number) => (!number.startsWith("+") && number.length === 10 ? "+91" + number : number);
   function phoneFrom(id) {
     const number = cleanPhone(id);
     if (!number) fail(id, "Enter a phone number first.");
@@ -812,22 +815,22 @@
       return { text: `mailto:${to}${query && "?" + query}`, summary: `Writes an email to ${to}${extra}`, name: "qr-email" };
     },
     phone() {
-      const number = phoneFrom("phone-number");
+      const number = withIndiaCode(phoneFrom("phone-number"));
       return { text: `tel:${number}`, summary: `Calls ${number}`, name: "qr-phone" };
     },
     sms() {
-      let number = phoneFrom("sms-number");
-      if (!number.startsWith("+") && number.length === 10) number = "+91" + number; // Indian number without a country code, same rule as WhatsApp
+      const number = withIndiaCode(phoneFrom("sms-number"));
       return { text: `SMSTO:${number}:${$("sms-text").value.trim()}`, summary: `Texts ${number}`, name: "qr-sms" };
     },
     async contact() {
       const first = value("vc-first");
       const last = value("vc-last");
       if (!first && !last) fail("vc-first", "Enter the contact's name.");
-      const phone = cleanPhone("vc-phone");
+      let phone = cleanPhone("vc-phone");
       const email = value("vc-email");
       if (!phone && !email) fail("vc-phone", "Enter a mobile number or an email address for the contact.");
       if (phone && mobileProblem(phone)) fail("vc-phone", mobileProblem(phone));
+      if (phone) phone = withIndiaCode(phone);
       if (email) await checkEmail("vc-email");
       let website = "";
       if (value("vc-url")) {
@@ -854,7 +857,7 @@
       const amountText = value("upi-amount").replace(/[₹,\s]/g, "");
       let amount = "";
       if (amountText) {
-        if (!/^\d+(\.\d{1,2})?$/.test(amountText) || Number(amountText) <= 0 || Number(amountText) > 100000)
+        if (!/^\d+(\.\d{1,2})?$/.test(amountText) || Number(amountText) < 1 || Number(amountText) > 100000)
           fail("upi-amount", "Enter an amount between ₹1 and ₹1,00,000, such as 250 or 99.50.");
         amount = Number(amountText).toFixed(2);
         params.push(["am", amount]);
@@ -941,10 +944,10 @@
       if (end && end <= start) fail("ev-end", "The end must be after the start.");
       const stamp = (t) => t.replace(/[-:]/g, "").slice(0, 13) + "00"; // 2026-12-15T10:30 -> 20261215T103000
       const escape = (s) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
-      const lines = ["BEGIN:VEVENT", `SUMMARY:${escape(title)}`, `DTSTART:${stamp(start)}`];
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `SUMMARY:${escape(title)}`, `DTSTART:${stamp(start)}`];
       if (end) lines.push(`DTEND:${stamp(end)}`);
       if (value("ev-place")) lines.push(`LOCATION:${escape(value("ev-place"))}`);
-      lines.push("END:VEVENT");
+      lines.push("END:VEVENT", "END:VCALENDAR");
       const when = new Date(start).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
       return { text: lines.join("\r\n"), summary: `Adds "${title}" on ${when} to the calendar`, name: "qr-event" };
     },
@@ -1658,6 +1661,15 @@
     $("title").textContent = tr(TITLES[type]);
     $("logo-add").textContent = tr(logo ? "Change logo" : "Add logo");
     $("copy").textContent = tr("Copy image");
+    for (const el of document.querySelectorAll("[aria-label], [placeholder]")) { // labels read aloud and example text
+      if (el.closest(WRITTEN_BY_PAGE)) continue;
+      for (const attr of ["aria-label", "placeholder"]) {
+        if (!el.hasAttribute(attr)) continue;
+        const key = "en" + (attr === "aria-label" ? "Label" : "Placeholder");
+        el.dataset[key] ??= el.getAttribute(attr);
+        el.setAttribute(attr, tr(el.dataset[key]));
+      }
+    }
     showMoreTypes($("more-types").getAttribute("aria-expanded") === "true");
     showTheme();
     setSize(size);

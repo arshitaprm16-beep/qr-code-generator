@@ -135,16 +135,19 @@ window.HINDI = {
   "In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days. To keep the service free, uploads are limited each day; if the limit is reached, attach a Google Drive link instead.":
     "ईमेल में PDF, Word, Excel, PowerPoint, फ़ोटो या टेक्स्ट फ़ाइल (10 MB तक) अपलोड करें। उसका लिंक ईमेल में जाता है ताकि पाने वाला उसे खोल सके। अपलोड की गई फ़ाइलें 30 दिन बाद अपने-आप हट जाती हैं। सेवा मुफ़्त रखने के लिए रोज़ के अपलोड सीमित हैं; सीमा पूरी होने पर Google Drive लिंक जोड़ें।",
   "In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.": "ईमेल में पहले से ऑनलाइन फ़ाइलों (Google Drive, Dropbox) के लिंक जोड़ें। हम जाँचते हैं कि हर लिंक खुलता है।",
-  "A phone number with at least 10 digits. Scanning offers to call it.": "कम से कम 10 अंकों का फ़ोन नंबर। स्कैन करने पर कॉल करने का विकल्प मिलता है।",
+  "A phone number with at least 10 digits. A 10-digit number without a country code gets +91 added. Scanning offers to call it.": "कम से कम 10 अंकों का फ़ोन नंबर। बिना देश कोड वाले 10 अंकों के नंबर में +91 जुड़ जाता है। स्कैन करने पर कॉल करने का विकल्प मिलता है।",
   "A number (at least 10 digits) and a message. A 10-digit number without a country code gets +91 added. Scanning opens a ready-to-send text.": "एक नंबर (कम से कम 10 अंक) और संदेश। बिना देश कोड वाले 10 अंकों के नंबर में +91 जुड़ जाता है। स्कैन करने पर भेजने के लिए तैयार SMS खुलता है।",
-  "Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.":
-    "नाम, मोबाइल, ईमेल और भी। स्कैन करने पर संपर्क फ़ोन में सेव होता है। मोबाइल नंबर कम से कम 10 अंकों का होना चाहिए, और ईमेल में गलती या नकली पते की जाँच होती है।",
-  "Your UPI ID and name, and an amount if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.":
-    "आपकी UPI ID और नाम, और चाहें तो राशि। स्कैन करने पर Google Pay, PhonePe, Paytm या कोई भी UPI ऐप आपको भुगतान के लिए खुलता है। भुगतान करने वाला अपने ऐप में ही भुगतान मंज़ूर करता है।",
+  "Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits (a 10-digit number gets +91 added), and the email is checked for mistakes and fake addresses.":
+    "नाम, मोबाइल, ईमेल और भी। स्कैन करने पर संपर्क फ़ोन में सेव होता है। मोबाइल नंबर कम से कम 10 अंकों का होना चाहिए (10 अंकों के नंबर में +91 जुड़ जाता है), और ईमेल में गलती या नकली पते की जाँच होती है।",
+  "Your UPI ID and name, and an amount (₹1 to ₹1,00,000) if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.":
+    "आपकी UPI ID और नाम, और चाहें तो राशि (₹1 से ₹1,00,000)। स्कैन करने पर Google Pay, PhonePe, Paytm या कोई भी UPI ऐप आपको भुगतान के लिए खुलता है। भुगतान करने वाला अपने ऐप में ही भुगतान मंज़ूर करता है।",
   "A WhatsApp number and a message. Scanning opens a chat with the message already typed.": "WhatsApp नंबर और संदेश। स्कैन करने पर संदेश लिखा हुआ चैट खुलता है।",
   "A place, address, coordinates or Google Maps link. Scanning opens it in Google Maps.": "जगह, पता, निर्देशांक या Google Maps लिंक। स्कैन करने पर यह Google Maps में खुलता है।",
   "An Instagram, YouTube, Facebook, X, LinkedIn or Telegram username or profile link. Scanning opens the profile.": "Instagram, YouTube, Facebook, X, LinkedIn या Telegram का यूज़रनेम या प्रोफ़ाइल लिंक। स्कैन करने पर प्रोफ़ाइल खुलती है।",
-  "Event name, start, end and place. Scanning offers to add it to the phone's calendar.": "इवेंट का नाम, शुरू, खत्म और जगह। स्कैन करने पर इसे फ़ोन के कैलेंडर में जोड़ने का विकल्प मिलता है।",
+  "Event name, start, end and place. Scanning offers to add it to the phone's calendar. The code uses the standard calendar format that iPhone and Android read.": "इवेंट का नाम, शुरू, खत्म और जगह। स्कैन करने पर इसे फ़ोन के कैलेंडर में जोड़ने का विकल्प मिलता है। कोड उसी मानक कैलेंडर फ़ॉर्मेट में बनता है जिसे iPhone और Android पढ़ते हैं।",
+  "QR Generator home": "QR जनरेटर होम", "Style": "स्टाइल",
+  "Ocean gradient": "समुद्र ग्रेडिएंट", "Sunset gradient": "सूर्यास्त ग्रेडिएंट", "Berry gradient": "बेरी ग्रेडिएंट", "Rainbow gradient": "इंद्रधनुष ग्रेडिएंट",
+  "Home Wi-Fi": "घर का वाई-फ़ाई", "Annual meeting": "वार्षिक बैठक",
   "The code appears by itself a moment after you stop typing. Press Generate to see any mistakes.": "टाइप रोकते ही कोड अपने-आप दिखता है। गलतियाँ देखने के लिए \"QR कोड बनाएँ\" दबाएँ।",
   "11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.":
     "11 मूल रंग: लाल, नीला, पीला, हरा, नारंगी, बैंगनी, गुलाबी, भूरा, काला, सफ़ेद, स्लेटी। या कोई भी रंग, या कई रंगों वाला ग्रेडिएंट चुनें। सफ़ेद से काले पर सफ़ेद कोड बनता है।",
