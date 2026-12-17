@@ -114,7 +114,7 @@ window.HINDI = {
   "Corners": "कोने",
   "Frame": "फ़्रेम",
   "None": "कोई नहीं",
-  "Scan me": "Scan me",
+  "Scan me": "स्कैन करें",
   "Logo": "लोगो",
   "Add logo": "लोगो जोड़ें",
   "Change logo": "लोगो बदलें",
@@ -136,7 +136,7 @@ window.HINDI = {
     "ईमेल में PDF, Word, Excel, PowerPoint, फ़ोटो या टेक्स्ट फ़ाइल (10 MB तक) अपलोड करें। उसका लिंक ईमेल में जाता है ताकि पाने वाला उसे खोल सके। अपलोड की गई फ़ाइलें 30 दिन बाद अपने-आप हट जाती हैं। सेवा मुफ़्त रखने के लिए रोज़ के अपलोड सीमित हैं; सीमा पूरी होने पर Google Drive लिंक जोड़ें।",
   "In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.": "ईमेल में पहले से ऑनलाइन फ़ाइलों (Google Drive, Dropbox) के लिंक जोड़ें। हम जाँचते हैं कि हर लिंक खुलता है।",
   "A phone number with at least 10 digits. Scanning offers to call it.": "कम से कम 10 अंकों का फ़ोन नंबर। स्कैन करने पर कॉल करने का विकल्प मिलता है।",
-  "A number (at least 10 digits) and a message. Scanning opens a ready-to-send text.": "एक नंबर (कम से कम 10 अंक) और संदेश। स्कैन करने पर भेजने के लिए तैयार SMS खुलता है।",
+  "A number (at least 10 digits) and a message. A 10-digit number without a country code gets +91 added. Scanning opens a ready-to-send text.": "एक नंबर (कम से कम 10 अंक) और संदेश। बिना देश कोड वाले 10 अंकों के नंबर में +91 जुड़ जाता है। स्कैन करने पर भेजने के लिए तैयार SMS खुलता है।",
   "Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.":
     "नाम, मोबाइल, ईमेल और भी। स्कैन करने पर संपर्क फ़ोन में सेव होता है। मोबाइल नंबर कम से कम 10 अंकों का होना चाहिए, और ईमेल में गलती या नकली पते की जाँच होती है।",
   "Your UPI ID and name, and an amount if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.":
@@ -149,7 +149,7 @@ window.HINDI = {
   "11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.":
     "11 मूल रंग: लाल, नीला, पीला, हरा, नारंगी, बैंगनी, गुलाबी, भूरा, काला, सफ़ेद, स्लेटी। या कोई भी रंग, या कई रंगों वाला ग्रेडिएंट चुनें। सफ़ेद से काले पर सफ़ेद कोड बनता है।",
   "Small, Medium or Large sets the download size: PNG pixels and PDF width.": "छोटा, मध्यम या बड़ा डाउनलोड का साइज़ तय करता है: PNG के पिक्सल और PDF की चौड़ाई।",
-  "Square, rounded or round dots, square or rounded corners, and a \"Scan me\" frame. Every style keeps the code readable.": "चौकोर, गोल किनारे या गोल डॉट्स, चौकोर या गोल कोने, और \"Scan me\" फ़्रेम। हर स्टाइल में कोड पढ़ने लायक रहता है।",
+  "Square, rounded or round dots, square or rounded corners, and a \"Scan me\" frame. In Hindi mode the frame says \"स्कैन करें\" in PNG and SVG; PDF keeps \"SCAN ME\". Every style keeps the code readable.": "चौकोर, गोल किनारे या गोल डॉट्स, चौकोर या गोल कोने, और \"स्कैन करें\" फ़्रेम। हिंदी में फ़्रेम पर PNG और SVG में \"स्कैन करें\" लिखा आता है; PDF में \"SCAN ME\" ही रहता है। हर स्टाइल में कोड पढ़ने लायक रहता है।",
   "Puts your logo in the middle. The code adds extra error correction so it still scans.": "आपका लोगो बीच में लगाता है। कोड में अतिरिक्त सुधार जुड़ता है ताकि यह फिर भी स्कैन हो।",
   "PNG": "PNG", "SVG": "SVG", "PDF": "PDF",
   "An image for websites, chats and slides.": "वेबसाइट, चैट और स्लाइड के लिए इमेज।",

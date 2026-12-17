@@ -423,6 +423,7 @@
       <input class="input" id="sms-number" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="off">
       <label for="sms-text">Message</label>
       <textarea class="input" id="sms-text" rows="3"></textarea>
+      <p class="note">Include the country code. A 10-digit number without one is treated as Indian (+91).</p>
     </div>
 
     <div class="fields" data-type="contact" hidden>
@@ -606,7 +607,7 @@
     <dt>Upload document</dt><dd>In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days. To keep the service free, uploads are limited each day; if the limit is reached, attach a Google Drive link instead.</dd>
     <dt>Attach file link</dt><dd>In Email, add links to files already online (Google Drive, Dropbox). We check each link opens.</dd>
     <dt>Phone</dt><dd>A phone number with at least 10 digits. Scanning offers to call it.</dd>
-    <dt>SMS</dt><dd>A number (at least 10 digits) and a message. Scanning opens a ready-to-send text.</dd>
+    <dt>SMS</dt><dd>A number (at least 10 digits) and a message. A 10-digit number without a country code gets +91 added. Scanning opens a ready-to-send text.</dd>
     <dt>Contact</dt><dd>Name, mobile, email and more. Scanning saves the contact to the phone. The mobile number needs at least 10 digits, and the email is checked for mistakes and fake addresses.</dd>
     <dt>UPI pay</dt><dd>Your UPI ID and name, and an amount if you like. Scanning opens Google Pay, PhonePe, Paytm or any UPI app ready to pay you. The payer still approves the payment in their own app.</dd>
     <dt>WhatsApp</dt><dd>A WhatsApp number and a message. Scanning opens a chat with the message already typed.</dd>
@@ -617,7 +618,7 @@
     <dt>Live preview</dt><dd>The code appears by itself a moment after you stop typing. Press Generate to see any mistakes.</dd>
     <dt>Color</dt><dd>11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.</dd>
     <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
-    <dt>Shape and frame</dt><dd>Square, rounded or round dots, square or rounded corners, and a "Scan me" frame. Every style keeps the code readable.</dd>
+    <dt>Shape and frame</dt><dd>Square, rounded or round dots, square or rounded corners, and a "Scan me" frame. In Hindi mode the frame says "स्कैन करें" in PNG and SVG; PDF keeps "SCAN ME". Every style keeps the code readable.</dd>
     <dt>Logo</dt><dd>Puts your logo in the middle. The code adds extra error correction so it still scans.</dd>
     <dt>PNG</dt><dd>An image for websites, chats and slides.</dd>
     <dt>SVG</dt><dd>Stays sharp at any size; for designers and large prints.</dd>
@@ -815,7 +816,8 @@
       return { text: `tel:${number}`, summary: `Calls ${number}`, name: "qr-phone" };
     },
     sms() {
-      const number = phoneFrom("sms-number");
+      let number = phoneFrom("sms-number");
+      if (!number.startsWith("+") && number.length === 10) number = "+91" + number; // Indian number without a country code, same rule as WhatsApp
       return { text: `SMSTO:${number}:${$("sms-text").value.trim()}`, summary: `Texts ${number}`, name: "qr-sms" };
     },
     async contact() {
@@ -1025,6 +1027,9 @@
     return { full, width: full + 2, height, ox: 1, oy: 1, font, baseline: (full + 1 + height) / 2 + font * 0.36 };
   }
   const FRAME_TEXT = "SCAN ME";
+  // In Hindi mode, PNG and SVG say "स्कैन करें". PDF keeps "SCAN ME": its built-in font has no Hindi letters.
+  const frameText = () => document.documentElement.lang === "hi" ? "स्कैन करें" : FRAME_TEXT;
+  const FRAME_FONTS = `Arial, Helvetica, "Nirmala UI", "Noto Sans Devanagari", Mangal, sans-serif`;
   const frameColors = () => ({ color: colors[0], text: luminance(colors[0]) > 0.4 ? "#000000" : "#ffffff" });
 
   function toSVG(code) {
@@ -1041,8 +1046,8 @@
     if (ox) {
       const { color, text } = frameColors();
       art = `<path fill="${color}" d="${svgPath([[0, 0, width, height, 1.5]])}"/>` +
-        `<text x="${f(width / 2)}" y="${f(baseline)}" fill="${text}" font-family="Arial, Helvetica, sans-serif" ` +
-        `font-weight="700" font-size="${f(font)}" text-anchor="middle">${FRAME_TEXT}</text>`;
+        `<text x="${f(width / 2)}" y="${f(baseline)}" fill="${text}" font-family='${FRAME_FONTS}' ` +
+        `font-weight="700" font-size="${f(font)}" text-anchor="middle">${frameText()}</text>`;
     }
     let picture = "";
     if (logo) {
@@ -1072,9 +1077,9 @@
       context.fillStyle = color;
       context.fill(new Path2D(svgPath([[0, 0, width, height, 1.5]])));
       context.fillStyle = text;
-      context.font = `700 ${font}px Arial, Helvetica, sans-serif`;
+      context.font = `700 ${font}px ${FRAME_FONTS}`;
       context.textAlign = "center";
-      context.fillText(FRAME_TEXT, width / 2, baseline);
+      context.fillText(frameText(), width / 2, baseline);
     }
     context.translate(ox, oy);
     context.fillStyle = background;
