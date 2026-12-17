@@ -122,6 +122,22 @@
   .hero { width: 100%; max-width: 1160px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 4px; }
   h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
   .trust { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  /* Three sample codes beside the title, fanned out like cards */
+  .hero-art { flex: none; position: relative; width: 258px; height: 136px; }
+  .hero-art svg { position: absolute; top: 14px; width: 108px; height: auto; padding: 6px; background: #ffffff; border-radius: 12px; box-shadow: 0 6px 18px rgb(16 35 63 / 0.16); }
+  .hero-art svg:nth-child(1) { left: 0; transform: rotate(-8deg); }
+  .hero-art svg:nth-child(2) { left: 75px; top: 0; z-index: 1; }
+  .hero-art svg:nth-child(3) { left: 150px; transform: rotate(8deg); }
+  .tabs { display: flex; margin: 0 0 18px; border-bottom: 1px solid var(--soft); }
+  .tabs button { flex: 1; min-height: 42px; padding: 0 6px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); font-weight: 600; }
+  .tabs button[aria-selected="true"] { color: var(--action); border-bottom-color: var(--action); }
+  #style .group[role="tabpanel"] { margin-top: 0; padding-top: 0; border-top: 0; }
+  #style [role="tabpanel"] > .heading { display: none; } /* the tab already names it */
+  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 0 0 6px; }
+  .foot-links a, .foot-links button { padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; min-height: 0; }
+  .foot-links a:hover, .foot-links button:hover { text-decoration: underline; }
+  .foot p { margin: 0; }
   .trust span::before { content: "✓"; margin-right: 6px; color: var(--ok-ink); font-weight: 700; }
 
   /* Reading order is details, code, style. Wide screens keep the code on the right. */
@@ -135,7 +151,7 @@
     gap: 20px 28px;
     align-items: start;
   }
-  #form, #style { grid-column: 1; }
+  #form, #style, #bulk { grid-column: 1; }
   #output { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
 
   .card { background: var(--card); border: 1px solid var(--soft); border-radius: 14px; padding: 22px 24px; }
@@ -316,7 +332,8 @@
   @media (max-width: 800px) {
     main, .hero { max-width: 600px; }
     main { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
-    #form, #style, #output { grid-column: auto; grid-row: auto; position: static; }
+    #form, #style, #bulk, #output { grid-column: auto; grid-row: auto; position: static; }
+    .hero-art { display: none; }
   }
   /* Phone */
   @media (max-width: 480px) {
@@ -345,8 +362,11 @@
 </header>
 
 <section class="hero">
-  <h1>Create a free QR code in seconds</h1>
-  <p class="trust"><span>Free</span><span>No sign-up</span><span>Never expires</span><span>PNG, SVG and PDF</span></p>
+  <div>
+    <h1>Create a free QR code in seconds</h1>
+    <p class="trust"><span>Free</span><span>No sign-up</span><span>Never expires</span><span>PNG, SVG and PDF</span></p>
+  </div>
+  <div class="hero-art" id="hero-art" aria-hidden="true"></div>
 </section>
 
 <main>
@@ -515,7 +535,13 @@
 
   <section id="style" class="card" aria-label="Style">
     <p class="step"><span class="num">3</span>Style it</p>
-    <div class="group" role="group" aria-labelledby="color-heading">
+    <div class="tabs" role="tablist" aria-label="Style">
+      <button type="button" role="tab" id="tab-color" aria-controls="panel-color" aria-selected="true">Color</button>
+      <button type="button" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="false" tabindex="-1">Size</button>
+      <button type="button" role="tab" id="tab-shape" aria-controls="panel-shape" aria-selected="false" tabindex="-1">Shape</button>
+      <button type="button" role="tab" id="tab-logo" aria-controls="panel-logo" aria-selected="false" tabindex="-1">Logo</button>
+    </div>
+    <div class="group" id="panel-color" role="tabpanel" aria-labelledby="tab-color">
       <p class="heading" id="color-heading">Color</p>
       <div class="chips">
         <button type="button" class="chip" data-colors="#c62828"><span class="dot"></span>Red</button>
@@ -543,7 +569,7 @@
       <p class="note" id="invert-note" role="status" hidden>White makes a white code on black. Most phone cameras read it, but some older scanner apps can't, so test it before printing.</p>
     </div>
 
-    <div class="group" role="group" aria-labelledby="size-heading">
+    <div class="group" id="panel-size" role="tabpanel" aria-labelledby="tab-size" hidden>
       <p class="heading" id="size-heading">Size</p>
       <div class="sizes">
         <button type="button" data-size="small" aria-pressed="false">Small</button>
@@ -553,7 +579,7 @@
       <p class="note" id="size-note"></p>
     </div>
 
-    <div class="group" role="group" aria-labelledby="shape-heading">
+    <div class="group" id="panel-shape" role="tabpanel" aria-labelledby="tab-shape" hidden>
       <p class="heading" id="shape-heading">Shape and frame</p>
       <div class="options">
         <div>
@@ -581,7 +607,7 @@
       </div>
     </div>
 
-    <div class="group" role="group" aria-labelledby="logo-heading">
+    <div class="group" id="panel-logo" role="tabpanel" aria-labelledby="tab-logo" hidden>
       <p class="heading" id="logo-heading">Logo</p>
       <div class="row">
         <img id="logo-preview" alt="Your logo" hidden>
@@ -597,8 +623,11 @@
       <div class="row"><button type="button" id="style-reset">Reset style</button></div>
     </div>
 
-    <div class="group" role="group" aria-labelledby="bulk-heading">
-      <p class="heading" id="bulk-heading">Many codes at once</p>
+  </section>
+
+  <section id="bulk" class="card" aria-labelledby="bulk-heading">
+    <p class="step"><span class="num">4</span><span id="bulk-heading">Many codes at once</span></p>
+    <div>
       <label class="subheading" for="bulk-list">One link or text per line (up to 100)</label>
       <textarea class="input" id="bulk-list" rows="4" placeholder="example.com/menu" spellcheck="false" autocapitalize="off"></textarea>
       <div class="row"><button type="button" id="bulk-make">Make print sheet</button></div>
@@ -608,7 +637,15 @@
   </section>
 </main>
 
-<footer class="foot">QR Generator · Free QR codes for links, Wi-Fi, UPI, WhatsApp and more · <a href="privacy.html">Privacy</a></footer>
+<footer class="foot">
+  <nav class="foot-links" aria-label="More">
+    <a href="about.html">About</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/arshitaprm16-beep/qr-code-generator/issues" target="_blank" rel="noopener">Contact</a>
+    <button type="button" id="help-foot">Help</button>
+  </nav>
+  <p>© 2026 QR Generator · <span>Free QR codes for links, Wi-Fi, UPI, WhatsApp and more</span></p>
+</footer>
 
 <dialog id="help" aria-labelledby="help-title">
   <div class="dialog-head">
@@ -635,8 +672,10 @@
     <dt>Size</dt><dd>Small, Medium or Large sets the download size: PNG pixels and PDF width.</dd>
     <dt>Shape and frame</dt><dd>Square, rounded or round dots, square or rounded corners, and a "Scan me" frame. In Hindi mode the frame says "स्कैन करें" in PNG, SVG and PDF. Every style keeps the code readable.</dd>
     <dt>Logo</dt><dd>Puts your logo in the middle. The code adds extra error correction so it still scans.</dd>
+    <dt>Style tabs</dt><dd>Color, Size, Shape and Logo each have their own tab under "Style it". Press a tab to see its choices.</dd>
     <dt>Remembered style</dt><dd>Your last color, size, shape and frame are kept on this device for your next visit. The logo isn't kept. Reset style goes back to black, medium and square.</dd>
     <dt>Many codes at once</dt><dd>Put one link or text on each line, up to 100, and press Make print sheet. Every code gets your style and its text underneath. Website links are checked first. The sheet opens in a new tab, where you can print it or save it as a PDF. The list isn't saved anywhere.</dd>
+    <dt>About and Contact</dt><dd>Links at the bottom of the page. Contact opens the site's page on GitHub, where you can leave a message (a free GitHub account is needed).</dd>
     <dt>PNG</dt><dd>An image for websites, chats and slides.</dd>
     <dt>SVG</dt><dd>Stays sharp at any size; for designers and large prints.</dd>
     <dt>PDF</dt><dd>An A4 page ready to print.</dd>
@@ -1623,6 +1662,45 @@
     setColors(["#000000"]);
   });
 
+  // ---- Style tabs ---- (arrow keys move between tabs, as screen reader users expect)
+  const styleTabs = [...document.querySelectorAll('#style [role="tab"]')];
+  function showTab(tab) {
+    for (const each of styleTabs) {
+      const on = each === tab;
+      each.setAttribute("aria-selected", on);
+      each.tabIndex = on ? 0 : -1;
+      $(each.getAttribute("aria-controls")).hidden = !on;
+    }
+  }
+  styleTabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => showTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      const next = styleTabs[(i + step + styleTabs.length) % styleTabs.length];
+      showTab(next);
+      next.focus();
+    });
+  });
+
+  // Three sample codes beside the title, each in a different style. They open this website.
+  function drawHeroArt() {
+    const keep = { colors, dots, corners, frame, background };
+    const samples = [
+      { colors: ["#1565c0"], dots: "rounded", corners: "rounded" },
+      { colors: ["#b3162b", "#6b21a8"], dots: "dots", corners: "rounded" },
+      { colors: ["#2e7d32"], dots: "square", corners: "square" },
+    ];
+    const code = encodeQR("https://arshitaprm16-beep.github.io/qr-code-generator/", { strongest: false });
+    $("hero-art").innerHTML = samples.map((sample, i) => {
+      ({ colors, dots, corners } = sample);
+      frame = "none";
+      background = "#ffffff";
+      return toSVG(code).replaceAll("qr-fill", `hero-fill-${i}`);
+    }).join("");
+    ({ colors, dots, corners, frame, background } = keep);
+  }
+
   // ---- Many codes at once ----
   // Each line becomes a code in the current style, on a sheet that opens in a new tab for printing.
   // Lines that look like web addresses are checked like the Link type; other lines stay plain text.
@@ -1807,6 +1885,7 @@
   // ---- Help ----
 
   $("help-open").addEventListener("click", () => $("help").showModal());
+  $("help-foot").addEventListener("click", () => $("help").showModal());
   $("help-close").addEventListener("click", () => $("help").close());
   $("help").addEventListener("click", (event) => {
     if (event.target === $("help")) $("help").close(); // a click on the dimmed background
@@ -1840,6 +1919,7 @@
   }
 
   showTheme();
+  drawHeroArt();
   restoreDesign();
   setColors(colors, background);
   setSize(size);
