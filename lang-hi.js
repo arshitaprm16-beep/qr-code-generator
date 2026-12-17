@@ -128,8 +128,8 @@ window.HINDI = {
   "Attach file link": "फ़ाइल लिंक जोड़ें",
   "Type a website address. We check that the website exists (for http:// links, that its name exists), then make the code.":
     "वेबसाइट का पता लिखें। हम जाँचते हैं कि वेबसाइट मौजूद है (http:// लिंक के लिए, कि उसका नाम मौजूद है), फिर कोड बनाते हैं।",
-  "Network name, password and security: WPA2 / WPA3 for a Wi-Fi with a password (almost all), or None for open public Wi-Fi. Tick \"Hidden network\" if your Wi-Fi name doesn't show in the list. Scanning joins the Wi-Fi without typing.":
-    "नेटवर्क का नाम, पासवर्ड और सुरक्षा: पासवर्ड वाले वाई-फ़ाई के लिए WPA2 / WPA3 (लगभग सभी), या खुले सार्वजनिक वाई-फ़ाई के लिए कोई नहीं। अगर आपके वाई-फ़ाई का नाम सूची में नहीं दिखता तो \"छिपा नेटवर्क\" चुनें। स्कैन करते ही बिना टाइप किए वाई-फ़ाई जुड़ जाता है।",
+  "Network name, password and security: WPA2 / WPA3 for a Wi-Fi with a password (almost all), or None for open public Wi-Fi. Tick \"Hidden network\" if your Wi-Fi name doesn't show in the list. Passwords are 8 to 63 characters, or a 64-character key. Scanning joins the Wi-Fi without typing.":
+    "नेटवर्क का नाम, पासवर्ड और सुरक्षा: पासवर्ड वाले वाई-फ़ाई के लिए WPA2 / WPA3 (लगभग सभी), या खुले सार्वजनिक वाई-फ़ाई के लिए कोई नहीं। अगर आपके वाई-फ़ाई का नाम सूची में नहीं दिखता तो \"छिपा नेटवर्क\" चुनें। स्कैन करते ही बिना टाइप किए वाई-फ़ाई जुड़ जाता है। पासवर्ड 8 से 63 अक्षरों का होता है, या 64 अक्षरों की कुंजी।",
   "Address, subject and message. Scanning opens a ready-to-send email. We check the address isn't mistyped, fake or throwaway.":
     "पता, विषय और संदेश। स्कैन करने पर भेजने के लिए तैयार ईमेल खुलता है। हम जाँचते हैं कि पता गलत, नकली या अस्थायी न हो।",
   "In Email, upload a PDF, Word, Excel, PowerPoint, image or text file (up to 10 MB). Its link goes into the email so the receiver can open it. Uploaded files are deleted automatically after 30 days. To keep the service free, uploads are limited each day; if the limit is reached, attach a Google Drive link instead.":
@@ -152,7 +152,24 @@ window.HINDI = {
   "11 basic colors: Red, Blue, Yellow, Green, Orange, Purple, Pink, Brown, Black, White, Grey. Or pick any color, or a multicolor gradient. White makes a white code on black.":
     "11 मूल रंग: लाल, नीला, पीला, हरा, नारंगी, बैंगनी, गुलाबी, भूरा, काला, सफ़ेद, स्लेटी। या कोई भी रंग, या कई रंगों वाला ग्रेडिएंट चुनें। सफ़ेद से काले पर सफ़ेद कोड बनता है।",
   "Small, Medium or Large sets the download size: PNG pixels and PDF width.": "छोटा, मध्यम या बड़ा डाउनलोड का साइज़ तय करता है: PNG के पिक्सल और PDF की चौड़ाई।",
-  "Square, rounded or round dots, square or rounded corners, and a \"Scan me\" frame. In Hindi mode the frame says \"स्कैन करें\" in PNG and SVG; PDF keeps \"SCAN ME\". Every style keeps the code readable.": "चौकोर, गोल किनारे या गोल डॉट्स, चौकोर या गोल कोने, और \"स्कैन करें\" फ़्रेम। हिंदी में फ़्रेम पर PNG और SVG में \"स्कैन करें\" लिखा आता है; PDF में \"SCAN ME\" ही रहता है। हर स्टाइल में कोड पढ़ने लायक रहता है।",
+  "Square, rounded or round dots, square or rounded corners, and a \"Scan me\" frame. In Hindi mode the frame says \"स्कैन करें\" in PNG, SVG and PDF. Every style keeps the code readable.": "चौकोर, गोल किनारे या गोल डॉट्स, चौकोर या गोल कोने, और \"स्कैन करें\" फ़्रेम। हिंदी में फ़्रेम पर PNG, SVG और PDF में \"स्कैन करें\" लिखा आता है। हर स्टाइल में कोड पढ़ने लायक रहता है।",
+  "Your last color, size, shape and frame are remembered on this device.": "आपका पिछला रंग, साइज़, आकार और फ़्रेम इस डिवाइस पर याद रहता है।",
+  "Reset style": "स्टाइल रीसेट करें",
+  "Many codes at once": "एक साथ कई कोड",
+  "One link or text per line (up to 100)": "हर पंक्ति में एक लिंक या टेक्स्ट (100 तक)",
+  "Make print sheet": "प्रिंट शीट बनाएँ",
+  "Uses the style above. The sheet opens in a new tab: print it, or choose \"Save as PDF\".": "ऊपर वाला स्टाइल लगता है। शीट नए टैब में खुलती है: इसे प्रिंट करें, या \"Save as PDF\" चुनें।",
+  "Enter at least one link or text, one per line.": "कम से कम एक लिंक या टेक्स्ट डालें, हर पंक्ति में एक।",
+  "Up to 100 lines at a time. Please split the list.": "एक बार में 100 पंक्तियों तक। कृपया सूची को बाँट लें।",
+  "Your browser blocked the new tab. Allow pop-ups for this site and try again.": "आपके ब्राउज़र ने नया टैब रोक दिया। इस साइट के लिए पॉप-अप की अनुमति दें और फिर कोशिश करें।",
+  "Making your codes…": "आपके कोड बन रहे हैं…",
+  "QR codes": "QR कोड",
+  "Print or save as PDF": "प्रिंट करें या PDF के रूप में सेव करें",
+  "Remembered style": "याद रखा गया स्टाइल",
+  "Your last color, size, shape and frame are kept on this device for your next visit. The logo isn't kept. Reset style goes back to black, medium and square.":
+    "आपका पिछला रंग, साइज़, आकार और फ़्रेम अगली बार के लिए इस डिवाइस पर रखा जाता है। लोगो नहीं रखा जाता। स्टाइल रीसेट करें दबाने पर काला, मीडियम और चौकोर स्टाइल वापस आ जाता है।",
+  "Put one link or text on each line, up to 100, and press Make print sheet. Every code gets your style and its text underneath. Website links are checked first. The sheet opens in a new tab, where you can print it or save it as a PDF. The list isn't saved anywhere.":
+    "हर पंक्ति में एक लिंक या टेक्स्ट डालें, 100 तक, और प्रिंट शीट बनाएँ दबाएँ। हर कोड में आपका स्टाइल और नीचे उसका टेक्स्ट होता है। वेबसाइट लिंक पहले जाँचे जाते हैं। शीट नए टैब में खुलती है, जहाँ आप इसे प्रिंट कर सकते हैं या PDF के रूप में सेव कर सकते हैं। सूची कहीं सेव नहीं होती।",
   "Puts your logo in the middle. The code adds extra error correction so it still scans.": "आपका लोगो बीच में लगाता है। कोड में अतिरिक्त सुधार जुड़ता है ताकि यह फिर भी स्कैन हो।",
   "PNG": "PNG", "SVG": "SVG", "PDF": "PDF",
   "An image for websites, chats and slides.": "वेबसाइट, चैट और स्लाइड के लिए इमेज।",
@@ -243,6 +260,8 @@ const SIZE_HI = { Small: "छोटा", Medium: "मध्यम", Large: "ब�
 const USE_HI = { "for screens and small labels": "स्क्रीन और छोटे लेबल के लिए", "good for most uses": "ज़्यादातर कामों के लिए अच्छा", "for posters and big prints": "पोस्टर और बड़े प्रिंट के लिए" };
 
 window.HINDI_PATTERNS = [
+  [/^Line (\d+): we couldn't find this website\. Please check it\.$/, "पंक्ति $1: यह वेबसाइट नहीं मिली। कृपया जाँच लें।"],
+  [/^Line (\d+) is too long for a QR code\.$/, "पंक्ति $1 QR कोड के लिए बहुत लंबी है।"],
   [/^Opens a WhatsApp chat with (.+)$/, "$1 के साथ WhatsApp चैट खोलता है"],
   [/^Opens (.+)$/, "$1 खोलता है"],
   [/^Joins the Wi-Fi network "(.+)"$/, "वाई-फ़ाई नेटवर्क \"$1\" से जोड़ता है"],
